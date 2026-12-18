@@ -1,0 +1,802 @@
+{
+  "root": {
+    "id": "assets",
+    "name": "Tokens and trading",
+    "description": "Send, receive and exchange tokens or provide liquidity.",
+    "icon": "transfers",
+    "children": [
+      {
+        "id": "transfers",
+        "name": "Token transfers",
+        "description": "Move tokens through a shared balance, accept incoming funds or cancel an outstanding transfer.",
+        "children": [
+          {
+            "id": "payment",
+            "name": "Outgoing payments",
+            "description": "Send tokens to another account.",
+            "scenarioIds": [
+              "credit"
+            ],
+            "children": []
+          },
+          {
+            "id": "pending",
+            "name": "Pending transfers",
+            "description": "Resolve funds held in a shared balance.",
+            "children": [
+              {
+                "id": "receipt",
+                "name": "Incoming payments",
+                "description": "Accept tokens from a shared balance.",
+                "scenarioIds": [
+                  "debit"
+                ],
+                "children": []
+              },
+              {
+                "id": "cancellation",
+                "name": "Payment cancellation",
+                "description": "Reclaim funds that have not been accepted.",
+                "scenarioIds": [
+                  "uncredit"
+                ],
+                "children": []
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "icon": "transfers",
+        "scenarioIds": []
+      },
+      {
+        "id": "exchange",
+        "name": "Token exchange",
+        "description": "Trade tokens and manage liquidity.",
+        "children": [
+          {
+            "id": "trade",
+            "name": "Swap tokens",
+            "description": "Exchange one asset for another.",
+            "children": [
+              {
+                "id": "trade-quote",
+                "name": "Compare quotes",
+                "description": "Inspect the available swap route.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-quote-swap.ts"
+                ]
+              },
+              {
+                "id": "trade-slippage",
+                "name": "Set slippage tolerance",
+                "description": "Control the acceptable price movement.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-slippage-tolerance.ts"
+                ]
+              },
+              {
+                "id": "trade-execute",
+                "name": "Execute a swap",
+                "description": "Submit a route with a minimum output.",
+                "children": [],
+                "scenarioIds": [
+                  "swap-route"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "liquidity",
+            "name": "Liquidity pools",
+            "description": "Provide assets for other traders.",
+            "children": [
+              {
+                "id": "open-pool",
+                "name": "Create a pool",
+                "description": "Set up a token pair.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-create-pool.ts"
+                ]
+              },
+              {
+                "id": "deposit-pool",
+                "name": "Add liquidity",
+                "description": "Fund a pool.",
+                "children": [
+                  {
+                    "id": "estimate-deposit",
+                    "name": "Preview deposit",
+                    "description": "Quote the required amount.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-quote-add.ts"
+                    ]
+                  },
+                  {
+                    "id": "deposit",
+                    "name": "Deposit assets",
+                    "description": "Supply tokens to a pool.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-add-liquidity.ts"
+                    ]
+                  }
+                ],
+                "scenarioIds": []
+              },
+              {
+                "id": "withdraw-pool",
+                "name": "Remove liquidity",
+                "description": "Redeem a pool position.",
+                "children": [
+                  {
+                    "id": "estimate-withdraw",
+                    "name": "Preview withdrawal",
+                    "description": "Quote the assets returned.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-quote-remove-liquidity.ts"
+                    ]
+                  },
+                  {
+                    "id": "withdraw",
+                    "name": "Withdraw assets",
+                    "description": "Remove funds from a pool.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-remove-liquidity.ts"
+                    ]
+                  }
+                ],
+                "scenarioIds": []
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "transfers"
+      }
+    ],
+    "scenarioIds": []
+  },
+  "scenarios": [
+    {
+      "id": "credit",
+      "name": "Send tokens",
+      "description": "Move funds into a shared balance. Auto-debit can immediately transfer them to the recipient.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "ui-credit",
+          "action": "Confirm send",
+          "data": "Token, party, amount, memo",
+          "source": "ui-credit",
+          "anchor": "method: \"credit\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "ui-credit",
+          "receiver": "supervisor",
+          "action": "Request credit",
+          "data": "Token, party, amount, memo",
+          "source": "ui-credit",
+          "anchor": "method: \"credit\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Dispatch plugin call",
+          "data": "Interface + method",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "token",
+          "action": "Forward credit",
+          "data": "Token and transfer details",
+          "source": "homepage",
+          "anchor": "user::credit(",
+          "kind": "call"
+        },
+        {
+          "sender": "token",
+          "receiver": "queue",
+          "action": "Queue action",
+          "data": "Parsed quantity + memo",
+          "source": "token",
+          "anchor": "add_to_tx().credit(",
+          "kind": "queue"
+        },
+        {
+          "sender": "queue",
+          "receiver": "token",
+          "action": "Action queued",
+          "data": "Action queued",
+          "source": "queue",
+          "anchor": "schedule_action(Client::get_sender()",
+          "kind": "return"
+        },
+        {
+          "sender": "token",
+          "receiver": "homepage",
+          "action": "Plugin result",
+          "data": "Plugin result",
+          "source": "token",
+          "anchor": "fn credit(",
+          "kind": "return"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "supervisor",
+          "action": "Call result",
+          "data": "Call result",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "return"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "tokens",
+          "action": "Execute credit",
+          "data": "Action payload",
+          "source": "tokens",
+          "anchor": "fn credit(",
+          "kind": "call"
+        },
+        {
+          "sender": "tokens",
+          "receiver": "balances",
+          "action": "Update balances",
+          "data": "Sender → shared balance",
+          "source": "balances",
+          "anchor": "pub fn credit(",
+          "kind": "call"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "finish",
+          "action": "Transaction trace",
+          "data": "Transaction trace",
+          "source": "finish",
+          "anchor": "from_str::<TransactionTrace>",
+          "kind": "return"
+        },
+        {
+          "sender": "finish",
+          "receiver": "supervisor",
+          "action": "Submission result",
+          "data": "Submission result",
+          "source": "supervisor",
+          "anchor": "const txResult = this.supervisorCall(",
+          "kind": "return"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Request a transfer"
+        },
+        {
+          "start": 9,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 12,
+          "name": "Update balances"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "debit",
+      "name": "Accept transfer",
+      "description": "The recipient draws from the shared balance into their own balance.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "ui-debit",
+          "action": "Accept transfer",
+          "data": "Token, party, amount, memo",
+          "source": "ui-debit",
+          "anchor": "method: \"debit\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "ui-debit",
+          "receiver": "supervisor",
+          "action": "Request debit",
+          "data": "Token, party, amount, memo",
+          "source": "ui-debit",
+          "anchor": "method: \"debit\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Dispatch plugin call",
+          "data": "Interface + method",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "token",
+          "action": "Forward debit",
+          "data": "Token and transfer details",
+          "source": "homepage",
+          "anchor": "user::debit(",
+          "kind": "call"
+        },
+        {
+          "sender": "token",
+          "receiver": "queue",
+          "action": "Queue action",
+          "data": "Parsed quantity + memo",
+          "source": "token",
+          "anchor": "add_to_tx().debit(",
+          "kind": "queue"
+        },
+        {
+          "sender": "queue",
+          "receiver": "token",
+          "action": "Action queued",
+          "data": "Action queued",
+          "source": "queue",
+          "anchor": "schedule_action(Client::get_sender()",
+          "kind": "return"
+        },
+        {
+          "sender": "token",
+          "receiver": "homepage",
+          "action": "Plugin result",
+          "data": "Plugin result",
+          "source": "token",
+          "anchor": "fn debit(",
+          "kind": "return"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "supervisor",
+          "action": "Call result",
+          "data": "Call result",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "return"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "tokens",
+          "action": "Execute debit",
+          "data": "Action payload",
+          "source": "tokens",
+          "anchor": "fn debit(",
+          "kind": "call"
+        },
+        {
+          "sender": "tokens",
+          "receiver": "balances",
+          "action": "Update balances",
+          "data": "Shared → recipient",
+          "source": "balances",
+          "anchor": "pub fn debit(",
+          "kind": "call"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "finish",
+          "action": "Transaction trace",
+          "data": "Transaction trace",
+          "source": "finish",
+          "anchor": "from_str::<TransactionTrace>",
+          "kind": "return"
+        },
+        {
+          "sender": "finish",
+          "receiver": "supervisor",
+          "action": "Submission result",
+          "data": "Submission result",
+          "source": "supervisor",
+          "anchor": "const txResult = this.supervisorCall(",
+          "kind": "return"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Request a transfer"
+        },
+        {
+          "start": 9,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 12,
+          "name": "Update balances"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "uncredit",
+      "name": "Cancel transfer",
+      "description": "The sender reclaims up to the amount still available in the shared balance.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "ui-uncredit",
+          "action": "Cancel transfer",
+          "data": "Token, party, amount, memo",
+          "source": "ui-uncredit",
+          "anchor": "method: \"uncredit\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "ui-uncredit",
+          "receiver": "supervisor",
+          "action": "Request uncredit",
+          "data": "Token, party, amount, memo",
+          "source": "ui-uncredit",
+          "anchor": "method: \"uncredit\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Dispatch plugin call",
+          "data": "Interface + method",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "token",
+          "action": "Forward uncredit",
+          "data": "Token and transfer details",
+          "source": "homepage",
+          "anchor": "user::uncredit(",
+          "kind": "call"
+        },
+        {
+          "sender": "token",
+          "receiver": "queue",
+          "action": "Queue action",
+          "data": "Parsed quantity + memo",
+          "source": "token",
+          "anchor": "add_to_tx().uncredit(",
+          "kind": "queue"
+        },
+        {
+          "sender": "queue",
+          "receiver": "token",
+          "action": "Action queued",
+          "data": "Action queued",
+          "source": "queue",
+          "anchor": "schedule_action(Client::get_sender()",
+          "kind": "return"
+        },
+        {
+          "sender": "token",
+          "receiver": "homepage",
+          "action": "Plugin result",
+          "data": "Plugin result",
+          "source": "token",
+          "anchor": "fn uncredit(",
+          "kind": "return"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "supervisor",
+          "action": "Call result",
+          "data": "Call result",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "return"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "tokens",
+          "action": "Execute uncredit",
+          "data": "Action payload",
+          "source": "tokens",
+          "anchor": "fn uncredit(",
+          "kind": "call"
+        },
+        {
+          "sender": "tokens",
+          "receiver": "balances",
+          "action": "Update balances",
+          "data": "Shared → sender",
+          "source": "balances",
+          "anchor": "pub fn uncredit(",
+          "kind": "call"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "finish",
+          "action": "Transaction trace",
+          "data": "Transaction trace",
+          "source": "finish",
+          "anchor": "from_str::<TransactionTrace>",
+          "kind": "return"
+        },
+        {
+          "sender": "finish",
+          "receiver": "supervisor",
+          "action": "Submission result",
+          "data": "Submission result",
+          "source": "supervisor",
+          "anchor": "const txResult = this.supervisorCall(",
+          "kind": "return"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Request a transfer"
+        },
+        {
+          "start": 9,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 12,
+          "name": "Update balances"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "swap-route",
+      "name": "Execute a swap",
+      "description": "Selected interactions for a swap. Input funding and individual pool updates are condensed.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "swap-ui",
+          "action": "Confirm swap",
+          "data": "Route + minimum output",
+          "source": "swap-ui",
+          "anchor": "homepage.dex.swap.swap",
+          "kind": "interaction"
+        },
+        {
+          "sender": "swap-ui",
+          "receiver": "supervisor",
+          "action": "Submit swap",
+          "data": "Route + minimum output",
+          "source": "swap-ui",
+          "anchor": "homepage.dex.swap.swap",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Dispatch plugin",
+          "data": "Swap arguments",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "swap-plugin",
+          "action": "Forward swap",
+          "data": "Pools, amount, minimum",
+          "source": "homepage",
+          "anchor": "swap::swap(",
+          "kind": "call"
+        },
+        {
+          "sender": "swap-plugin",
+          "receiver": "queue",
+          "action": "Queue swap",
+          "data": "Packed action",
+          "source": "swap-plugin",
+          "anchor": "swap::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "swap-service",
+          "action": "Execute swap",
+          "data": "Swap action",
+          "source": "swap-service",
+          "anchor": "fn swap(",
+          "kind": "call"
+        },
+        {
+          "sender": "swap-service",
+          "receiver": "tokens",
+          "action": "Debit input",
+          "data": "Input quantity",
+          "source": "swap-service",
+          "anchor": "tokens_service.debit(token_in",
+          "kind": "call"
+        },
+        {
+          "sender": "swap-service",
+          "receiver": "swap-service",
+          "action": "Check minimum",
+          "data": "Output quantity",
+          "source": "swap-service",
+          "anchor": "current_amount >= min_return",
+          "kind": "state"
+        },
+        {
+          "sender": "swap-service",
+          "receiver": "tokens",
+          "action": "Credit output",
+          "data": "Output tokens",
+          "source": "swap-service",
+          "anchor": "\"Swap complete\"",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Prepare the swap"
+        },
+        {
+          "start": 6,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 9,
+          "name": "Exchange tokens"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    }
+  ]
+}

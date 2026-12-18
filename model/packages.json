@@ -1,0 +1,242 @@
+{
+  "root": {
+    "id": "packages",
+    "name": "Package proposals",
+    "description": "Use Config to propose changes to the network’s installed software.",
+    "children": [
+      {
+        "id": "select-package",
+        "name": "Prepare a proposal",
+        "description": "Check available versions and dependencies.",
+        "children": [
+          {
+            "id": "package-options",
+            "name": "Browse available packages",
+            "description": "See packages offered by configured sources.",
+            "children": [],
+            "scenarioIds": [],
+            "sources": [
+              "packages/user/Config/ui/src/hooks/use-available-packages.ts"
+            ]
+          },
+          {
+            "id": "package-deps",
+            "name": "Review required packages",
+            "description": "See additional packages needed by a selection.",
+            "children": [],
+            "scenarioIds": [],
+            "sources": [
+              "packages/user/Config/ui/src/hooks/use-install-packages.ts"
+            ]
+          }
+        ],
+        "scenarioIds": []
+      },
+      {
+        "id": "submit-upgrade",
+        "name": "Propose a package upgrade",
+        "description": "Submit a new version for authorization.",
+        "children": [],
+        "scenarioIds": [
+          "upgrade-package"
+        ]
+      },
+      {
+        "id": "follow-upgrade",
+        "name": "Track a package proposal",
+        "description": "Check whether the change executed or is awaiting approval.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/user/Config/ui/src/lib/check-staging.ts"
+        ]
+      }
+    ],
+    "scenarioIds": [],
+    "icon": "cube"
+  },
+  "scenarios": [
+    {
+      "id": "upgrade-package",
+      "name": "Propose a package upgrade",
+      "description": "Config requests the best version for selected packages. The proposal can execute immediately if authorized. This example follows an upgrade that still needs approval. Uploads and package downloads are condensed.",
+      "interactions": [
+        {
+          "sender": "@Role",
+          "receiver": "config-install",
+          "action": "Submit upgrade",
+          "data": "Selected package names",
+          "source": "config-install",
+          "anchor": "await installPackages(\"root\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "config-install",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "resolvePackages",
+          "source": "config-install",
+          "anchor": "await installPackages(\"root\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Dispatch request",
+          "data": "resolvePackages",
+          "source": "config",
+          "anchor": "fn resolve_packages(",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "pkg",
+          "action": "Resolve versions",
+          "data": "Requested best, others current",
+          "source": "config",
+          "anchor": "private_api::resolve_packages(",
+          "kind": "call"
+        },
+        {
+          "sender": "config-install",
+          "receiver": "supervisor",
+          "action": "Submit packages",
+          "data": "Owner and loaded package operations",
+          "source": "config-install",
+          "anchor": "config.packaging.installPackages",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Prepare installation",
+          "data": "root and package operations",
+          "source": "config",
+          "anchor": "fn install_packages(",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "pkg",
+          "action": "Build transactions",
+          "data": "Uploads and installation actions",
+          "source": "config",
+          "anchor": "private_api::build_transactions(",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "pkg",
+          "action": "Propose installation",
+          "data": "One installation transaction",
+          "source": "config",
+          "anchor": "private_api::propose_install(",
+          "kind": "call"
+        },
+        {
+          "sender": "pkg",
+          "receiver": "queue",
+          "action": "Queue proposal",
+          "data": "Actions with automatic execution when authorized",
+          "source": "pkg",
+          "anchor": "propose(&tx.into_iter()",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "staged-svc",
+          "action": "Stage actions",
+          "data": "Proposed actions and execution flag",
+          "source": "staged-svc",
+          "anchor": "fn propose(actions:",
+          "kind": "call"
+        },
+        {
+          "sender": "staged-svc",
+          "receiver": "proposals-table",
+          "action": "Store proposal",
+          "data": "Staged transaction and identifier",
+          "source": "proposals-table",
+          "anchor": "StagedTxTable::new().put(",
+          "kind": "state"
+        },
+        {
+          "sender": "staged-svc",
+          "receiver": "replies-table",
+          "action": "Record proposer vote",
+          "data": "Implicit acceptance by proposer",
+          "source": "staged-svc",
+          "anchor": "accept(new_tx.id",
+          "kind": "state"
+        },
+        {
+          "sender": "staged-svc",
+          "receiver": "staged-svc",
+          "action": "Check authority",
+          "data": "This path is awaiting more approvals",
+          "source": "staged-svc",
+          "anchor": "if staged_tx.auto_exec",
+          "kind": "state"
+        },
+        {
+          "sender": "config-install",
+          "receiver": "config-install",
+          "action": "Show pending status",
+          "data": "Link to pending transaction",
+          "source": "config-install",
+          "anchor": "Proposed package installation",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Resolve versions"
+        },
+        {
+          "start": 5,
+          "name": "Prepare the proposal"
+        },
+        {
+          "start": 10,
+          "name": "Submit and check status"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "developer": "verified",
+          "network-operator": "verified"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "revision": "5beda8b2565e129a6eb67e19f6edcac2f13c0104",
+  "root": {
+    "id": "account-recovery",
+    "icon": "recovery",
+    "name": "Manage account recovery",
+    "description": "Choose who can help recover an account and grant limited access when a key needs replacing.",
+    "scenarioIds": [],
+    "children": [
+      {
+        "id": "designate-recovery-partner",
+        "name": "Designate a recovery partner",
+        "description": "Record the account authorized to help reset the sender’s key.",
+        "children": [],
+        "scenarioIds": [
+          "update-existing-recovery-partner"
+        ]
+      },
+      {
+        "id": "authorize-temporary-recovery",
+        "name": "Grant temporary key access",
+        "description": "As the designated partner, allow a temporary key to authorize a key change for the protected account.",
+        "children": [],
+        "scenarioIds": [
+          "grant-partner-recovery-key"
+        ]
+      }
+    ]
+  },
+  "actors": {},
+  "components": {
+    "auth-recover-plugin": {
+      "name": "AuthRecover plugin",
+      "kind": "Plugin",
+      "path": "packages/system/AuthRecover/plugin/src/lib.rs"
+    },
+    "auth-recover-service": {
+      "name": "AuthRecover service",
+      "kind": "Service",
+      "path": "packages/system/AuthRecover/service/src/lib.rs"
+    },
+    "auth-recover-table": {
+      "name": "Account recovery records",
+      "kind": "Table",
+      "path": "packages/system/AuthRecover/service/src/lib.rs"
+    },
+    "accounts-service": {
+      "name": "Accounts service",
+      "kind": "Service",
+      "path": "packages/system/Accounts/src/Accounts.cpp"
+    },
+    "transact-plugin": {
+      "name": "Transact plugin",
+      "kind": "Plugin",
+      "path": "packages/system/Transact/plugin/transact/src/lib.rs"
+    },
+    "transact-service": {
+      "name": "Transact service",
+      "kind": "Service",
+      "path": "packages/system/Transact/src/Transact.cpp"
+    },
+    "auth-recover-test": {
+      "name": "AuthRecover service tests",
+      "kind": "Test",
+      "path": "packages/system/AuthRecover/service/src/tests.rs"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "update-existing-recovery-partner",
+      "name": "Change the partner on an existing account",
+      "description": "An authorized plugin caller names an existing partner. Assume the current user is the sender, with no proposal latch or sender override, and the transaction is submitted and accepted. The service updates the sender’s existing record.",
+      "entry": {
+        "kind": "api",
+        "access": {
+          "app-user": "notFound"
+        },
+        "note": "The actions interface exports set-recovery with a High trust check and a homepage whitelist. Searches for set-recovery, set_recovery, setRecovery and auth-rcovr found no app UI or CLI invoking it. A whitelist entry alone does not establish that call."
+      },
+      "phases": [
+        {
+          "start": 1,
+          "name": "Prepare the partner change"
+        },
+        {
+          "start": 6,
+          "name": "Check the partner account"
+        },
+        {
+          "start": 9,
+          "name": "Update the sender’s record"
+        }
+      ],
+      "interactions": [
+        {
+          "sender": "auth-recover-plugin",
+          "receiver": "auth-recover-plugin",
+          "kind": "call",
+          "action": "Accept set-recovery",
+          "data": "Partner account name",
+          "anchor": "fn set_recovery(account: String)",
+          "source": "auth-recover-plugin",
+          "context": "The authorized attribute specifies High trust and lists homepage."
+        },
+        {
+          "sender": "auth-recover-plugin",
+          "receiver": "auth-recover-plugin",
+          "kind": "call",
+          "action": "Parse the exact name",
+          "data": "AccountNumber",
+          "anchor": "let name = psibase::AccountNumber::from_exact(&account)",
+          "source": "auth-recover-plugin",
+          "context": "An invalid name stops the request before it can add an action."
+        },
+        {
+          "sender": "auth-recover-plugin",
+          "receiver": "transact-plugin",
+          "kind": "call",
+          "action": "Add setRecovery",
+          "data": "Packed partner account",
+          "anchor": "MyService::add_to_tx().setRecovery(name);",
+          "source": "auth-recover-plugin",
+          "context": "MyService is the auth_recover wrapper. The transaction adapter passes the method and packed arguments to Transact."
+        },
+        {
+          "sender": "transact-plugin",
+          "receiver": "transact-plugin",
+          "kind": "call",
+          "action": "Resolve the action destination",
+          "data": "Calling plugin, method and arguments",
+          "anchor": "schedule_action(Client::get_sender(), method_name, packed_args)",
+          "source": "transact-plugin",
+          "context": "Transact uses the calling plugin’s service as the destination. With no latch or override the current user supplies the sender."
+        },
+        {
+          "sender": "transact-plugin",
+          "receiver": "auth-recover-service",
+          "kind": "queue",
+          "action": "Queue setRecovery",
+          "data": "auth-rcovr and partner account",
+          "anchor": "OpenTx::add_action(action);",
+          "source": "transact-plugin",
+          "context": "This is the queued action’s destination. The service runs only after separate transaction publication and dispatch."
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-service",
+          "source": "auth-recover-service",
+          "kind": "call",
+          "action": "Handle setRecovery",
+          "data": "Proposed partner",
+          "anchor": "fn setRecovery(recovery: AccountNumber)"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "accounts-service",
+          "kind": "call",
+          "action": "Check partner existence",
+          "data": "Proposed recovery account",
+          "anchor": "accounts::Wrapper::call().exists(recovery)",
+          "source": "auth-recover-service"
+        },
+        {
+          "sender": "accounts-service",
+          "receiver": "auth-recover-service",
+          "kind": "return",
+          "action": "Confirm the account exists",
+          "data": "true",
+          "anchor": "return getAccount(name) != std::nullopt;",
+          "source": "accounts-service"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-table",
+          "kind": "call",
+          "action": "Look up the sender",
+          "data": "Existing AuthRow",
+          "anchor": "let row = match table.get_index_pk().get(&sender)",
+          "source": "auth-recover-service"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-table",
+          "kind": "state",
+          "action": "Save the new partner",
+          "data": "Updated recovery field",
+          "anchor": "row.recovery = recovery;",
+          "source": "auth-recover-service",
+          "context": "The existing-row branch changes only recovery. The subsequent table.put persists the row."
+        }
+      ]
+    },
+    {
+      "id": "grant-partner-recovery-key",
+      "name": "Grant bob45678 temporary access through Alice",
+      "description": "In test_recover, Alice created bob45678 and is already its recovery partner. Her recover action stores a key for setKey only. A matching verify-sig claim can authorize setKey through the expiration time. The permanent key stays unchanged by recover.",
+      "entry": {
+        "kind": "test",
+        "access": {
+          "app-user": "notFound"
+        },
+        "note": "The service exports recover. The concrete invocation found by searching .recover( and auth-rcovr is in the service tests. The plugin actions interface has no recover binding, and no app UI or CLI route was found."
+      },
+      "phases": [
+        {
+          "start": 1,
+          "name": "Verify the recovery partner"
+        },
+        {
+          "start": 5,
+          "name": "Set the temporary key’s lifetime"
+        }
+      ],
+      "interactions": [
+        {
+          "sender": "auth-recover-test",
+          "receiver": "auth-recover-service",
+          "kind": "call",
+          "action": "Submit recover as Alice",
+          "data": "bob45678 and RECOVERYKEY",
+          "anchor": ".recover(BOB, recovery_key.clone())",
+          "source": "auth-recover-test",
+          "context": "The test uses Wrapper::push_from with Alice. Its earlier newAccount call assigned Alice as the partner."
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-service",
+          "kind": "call",
+          "action": "Handle recover",
+          "data": "Target account and public key",
+          "anchor": "fn recover(account: AccountNumber, recovery_key: SubjectPublicKeyInfo)",
+          "source": "auth-recover-service"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-table",
+          "kind": "call",
+          "action": "Load the target record",
+          "data": "bob45678",
+          "anchor": ".get(&account)",
+          "source": "auth-recover-service"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-service",
+          "kind": "call",
+          "action": "Require the recorded partner",
+          "data": "Alice matches row.recovery",
+          "anchor": ".filter(|row| row.recovery == get_sender())",
+          "source": "auth-recover-service",
+          "context": "A missing row or a different sender stops the action."
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "transact-service",
+          "kind": "call",
+          "action": "Read the current block",
+          "data": "Block time for expiration",
+          "anchor": "let expiration = transact::Wrapper::call().currentBlock().time.seconds() + RECOVERY_TIME;",
+          "source": "auth-recover-service"
+        },
+        {
+          "sender": "transact-service",
+          "receiver": "auth-recover-service",
+          "kind": "return",
+          "action": "Return the current header",
+          "data": "Block timestamp",
+          "anchor": "return getStatus().current;",
+          "source": "transact-service"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-service",
+          "kind": "call",
+          "action": "Calculate expiration",
+          "data": "Block time plus 15 minutes",
+          "anchor": "const RECOVERY_TIME: Seconds = Seconds::new(15 * 60);",
+          "source": "auth-recover-service"
+        },
+        {
+          "sender": "auth-recover-service",
+          "receiver": "auth-recover-table",
+          "kind": "state",
+          "action": "Save the temporary key",
+          "data": "Recovery public key and expiration",
+          "anchor": "row.rkey = Some(RecoveryKey {",
+          "source": "auth-recover-service",
+          "context": "The following table.put stores the updated row. Activation of a replacement key is a separate operation."
+        }
+      ]
+    }
+  ]
+}

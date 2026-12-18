@@ -1,0 +1,766 @@
+{
+  "root": {
+    "id": "apps-lifecycle",
+    "name": "App lifecycle",
+    "description": "Create, deploy and support apps through Workshop.",
+    "icon": "cube",
+    "children": [
+      {
+        "id": "workshop",
+        "name": "App management",
+        "description": "Create and manage app identities in Workshop.",
+        "children": [
+          {
+            "id": "app-identity",
+            "name": "Manage app accounts",
+            "description": "Choose which app to work on.",
+            "children": [
+              {
+                "id": "app-create",
+                "name": "Create an app account",
+                "description": "Delegate the new account to its owner.",
+                "children": [],
+                "scenarioIds": [
+                  "create-app"
+                ]
+              },
+              {
+                "id": "app-switch",
+                "name": "Switch apps",
+                "description": "Select another tracked app in Workshop.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Workshop/ui/src/components/app-switcher.tsx"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "listing",
+            "name": "Manage app metadata",
+            "description": "Update how the app is described.",
+            "children": [
+              {
+                "id": "listing-edit",
+                "name": "Edit app details",
+                "description": "Save metadata in the registry.",
+                "children": [],
+                "scenarioIds": [
+                  "edit-listing"
+                ]
+              },
+              {
+                "id": "listing-view",
+                "name": "Inspect app metadata",
+                "description": "Read current information for the selected app.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Workshop/ui/src/pages/settings.tsx"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "cube"
+      },
+      {
+        "id": "hosting",
+        "name": "App deployment",
+        "description": "Deploy a service and manage its web interface in Workshop.",
+        "children": [
+          {
+            "id": "service-deploy",
+            "name": "Manage a service",
+            "description": "Inspect and update deployed code.",
+            "children": [
+              {
+                "id": "code-hash",
+                "name": "Check deployed code",
+                "description": "View the current code hash.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Workshop/ui/src/hooks/use-code-hash.ts"
+                ]
+              },
+              {
+                "id": "change-code",
+                "name": "Replace service code",
+                "description": "Supply a Wasm file for the app account.",
+                "children": [],
+                "scenarioIds": [
+                  "replace-wasm"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "web-deploy",
+            "name": "Manage the website",
+            "description": "Publish content and control how the app serves it.",
+            "scenarioIds": [],
+            "children": [
+              {
+                "id": "web-site",
+                "name": "Manage site content",
+                "description": "Update the website served by the app.",
+                "children": [
+                  {
+                    "id": "site-upload",
+                    "name": "Upload website files",
+                    "description": "Publish a directory of assets.",
+                    "children": [],
+                    "scenarioIds": [
+                      "publish-files"
+                    ]
+                  },
+                  {
+                    "id": "site-delete",
+                    "name": "Remove a file",
+                    "description": "Delete content by path.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Workshop/ui/src/hooks/use-remove-path.ts"
+                    ]
+                  }
+                ],
+                "scenarioIds": []
+              },
+              {
+                "id": "site-options",
+                "name": "Configure website behavior",
+                "description": "Control routing, caching and browser policies.",
+                "children": [
+                  {
+                    "id": "spa",
+                    "name": "Enable single-page routing",
+                    "description": "Serve the app for client-side routes.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Workshop/ui/src/hooks/use-spa.ts"
+                    ]
+                  },
+                  {
+                    "id": "cache-mode",
+                    "name": "Change cache behavior",
+                    "description": "Control caching for the site.",
+                    "children": [],
+                    "scenarioIds": [],
+                    "sources": [
+                      "packages/user/Workshop/ui/src/hooks/use-set-cache-mode.ts"
+                    ]
+                  },
+                  {
+                    "id": "site-csp",
+                    "name": "Manage content security policies",
+                    "description": "Set policies for the site or individual paths.",
+                    "children": [
+                      {
+                        "id": "site-csp-edit",
+                        "name": "Set a policy",
+                        "description": "Apply a policy to a path.",
+                        "children": [],
+                        "scenarioIds": [],
+                        "sources": [
+                          "packages/user/Workshop/ui/src/hooks/use-set-csps.ts"
+                        ]
+                      },
+                      {
+                        "id": "site-csp-delete",
+                        "name": "Remove a policy",
+                        "description": "Delete an existing path policy.",
+                        "children": [],
+                        "scenarioIds": [],
+                        "sources": [
+                          "packages/user/Workshop/ui/src/hooks/use-delete-csps.ts"
+                        ]
+                      }
+                    ],
+                    "scenarioIds": []
+                  }
+                ],
+                "scenarioIds": []
+              }
+            ]
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "cube"
+      },
+      {
+        "id": "support",
+        "name": "App support",
+        "description": "Read and answer messages sent to the app.",
+        "children": [
+          {
+            "id": "support-read",
+            "name": "Read support threads",
+            "description": "Open a conversation for the selected app.",
+            "children": [],
+            "scenarioIds": [],
+            "sources": [
+              "packages/user/Workshop/ui/src/pages/support/thread/index.tsx"
+            ]
+          },
+          {
+            "id": "support-answer",
+            "name": "Reply as the app",
+            "description": "Send a message to a customer.",
+            "children": [],
+            "scenarioIds": [
+              "send-mail"
+            ]
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "cube"
+      }
+    ],
+    "scenarioIds": []
+  },
+  "scenarios": [
+    {
+      "id": "create-app",
+      "name": "Create app",
+      "description": "Selected path through Workshop and the transaction queue. The service action shown here requires authorization. A staged change may wait for approval.",
+      "interactions": [
+        {
+          "sender": "@Developer",
+          "receiver": "create-app-ui",
+          "action": "Create app account",
+          "data": "Account name and owner",
+          "source": "create-app-ui",
+          "anchor": "method: \"createApp\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "create-app-ui",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "createApp",
+          "source": "create-app-ui",
+          "anchor": "method: \"createApp\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "workshop-plugin",
+          "action": "Dispatch request",
+          "data": "createApp",
+          "source": "workshop-plugin",
+          "anchor": "fn create_app(",
+          "kind": "call"
+        },
+        {
+          "sender": "workshop-plugin",
+          "receiver": "auth-delegate",
+          "action": "Create app account",
+          "data": "Account name and owner",
+          "source": "workshop-plugin",
+          "anchor": "new_account(&app",
+          "kind": "call"
+        },
+        {
+          "sender": "auth-delegate",
+          "receiver": "queue",
+          "action": "Queue newAccount",
+          "data": "Account name and owner",
+          "source": "auth-delegate",
+          "anchor": "new_account_action::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "delegate-svc",
+          "action": "Create delegated app",
+          "data": "Name and owner",
+          "source": "delegate-svc",
+          "anchor": "bool AuthDelegate::newAccount(",
+          "kind": "call"
+        },
+        {
+          "sender": "delegate-svc",
+          "receiver": "accounts",
+          "action": "Create account",
+          "data": "Require a new account",
+          "source": "delegate-svc",
+          "anchor": "to<Accounts>().newAccount(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Name the app"
+        },
+        {
+          "start": 4,
+          "name": "Prepare the account"
+        },
+        {
+          "start": 6,
+          "name": "Create the account"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "developer": "verified"
+        }
+      }
+    },
+    {
+      "id": "edit-listing",
+      "name": "Metadata",
+      "description": "Selected path through Workshop and the transaction queue. The service action shown here requires authorization. A staged change may wait for approval.",
+      "interactions": [
+        {
+          "sender": "@Developer",
+          "receiver": "edit-listing-ui",
+          "action": "Save app details",
+          "data": "App metadata",
+          "source": "edit-listing-ui",
+          "anchor": "method: \"setAppMetadata\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "edit-listing-ui",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "setAppMetadata",
+          "source": "edit-listing-ui",
+          "anchor": "method: \"setAppMetadata\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "workshop-plugin",
+          "action": "Dispatch request",
+          "data": "setAppMetadata",
+          "source": "workshop-plugin",
+          "anchor": "fn set_app_metadata(",
+          "kind": "call"
+        },
+        {
+          "sender": "workshop-plugin",
+          "receiver": "registry",
+          "action": "Save app details",
+          "data": "App metadata",
+          "source": "workshop-plugin",
+          "anchor": "developer::set_metadata",
+          "kind": "call"
+        },
+        {
+          "sender": "registry",
+          "receiver": "queue",
+          "action": "Queue metadata",
+          "data": "App metadata",
+          "source": "registry",
+          "anchor": "setMetadata::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "registry-svc",
+          "action": "Update metadata",
+          "data": "App details",
+          "source": "registry-svc",
+          "anchor": "fn setMetadata(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Edit the listing"
+        },
+        {
+          "start": 4,
+          "name": "Queue the details"
+        },
+        {
+          "start": 6,
+          "name": "Update the registry"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "developer": "verified"
+        }
+      }
+    },
+    {
+      "id": "replace-wasm",
+      "name": "Service code",
+      "description": "Selected path through Workshop and the transaction queue. The service action shown here requires authorization. A staged change may wait for approval.",
+      "interactions": [
+        {
+          "sender": "@Developer",
+          "receiver": "replace-wasm-ui",
+          "action": "Upload Wasm",
+          "data": "App account and Wasm bytes",
+          "source": "replace-wasm-ui",
+          "anchor": "method: \"setServiceCode\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "replace-wasm-ui",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "setServiceCode",
+          "source": "replace-wasm-ui",
+          "anchor": "method: \"setServiceCode\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "workshop-plugin",
+          "action": "Dispatch request",
+          "data": "setServiceCode",
+          "source": "workshop-plugin",
+          "anchor": "fn set_service_code(",
+          "kind": "call"
+        },
+        {
+          "sender": "workshop-plugin",
+          "receiver": "setcode",
+          "action": "Upload Wasm",
+          "data": "App account and Wasm bytes",
+          "source": "workshop-plugin",
+          "anchor": "api::set_service_code",
+          "kind": "call"
+        },
+        {
+          "sender": "setcode",
+          "receiver": "queue",
+          "action": "Queue setCode",
+          "data": "App account and Wasm bytes",
+          "source": "setcode",
+          "anchor": "setCode::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "code-svc",
+          "action": "Set service code",
+          "data": "Authorized service account and Wasm",
+          "source": "code-svc",
+          "anchor": "void SetCode::setCode(",
+          "kind": "call"
+        },
+        {
+          "sender": "code-svc",
+          "receiver": "code-table",
+          "action": "Update code record",
+          "data": "Service account and new hash",
+          "source": "code-svc",
+          "anchor": "         codeHash = sha256(code.data(), code.size());",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Upload service code"
+        },
+        {
+          "start": 6,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 9,
+          "name": "Update the service"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "developer": "verified"
+        }
+      }
+    },
+    {
+      "id": "publish-files",
+      "name": "Web files",
+      "description": "Selected path through Workshop and the transaction queue. The service action shown here requires authorization. A staged change may wait for approval.",
+      "interactions": [
+        {
+          "sender": "@Developer",
+          "receiver": "publish-files-ui",
+          "action": "Upload files",
+          "data": "Paths, content and compression quality",
+          "source": "publish-files-ui",
+          "anchor": "method: \"uploadTree\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "publish-files-ui",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "uploadTree",
+          "source": "publish-files-ui",
+          "anchor": "method: \"uploadTree\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "workshop-plugin",
+          "action": "Dispatch request",
+          "data": "uploadTree",
+          "source": "workshop-plugin",
+          "anchor": "fn upload_tree(",
+          "kind": "call"
+        },
+        {
+          "sender": "workshop-plugin",
+          "receiver": "sites",
+          "action": "Upload files",
+          "data": "Paths, content and compression quality",
+          "source": "workshop-plugin",
+          "anchor": "api::upload_tree",
+          "kind": "call"
+        },
+        {
+          "sender": "sites",
+          "receiver": "queue",
+          "action": "Queue storeSys",
+          "data": "Paths, content and compression quality",
+          "source": "sites",
+          "anchor": "\"storeSys\", &packed)?;",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "sites-svc",
+          "action": "Store a file",
+          "data": "One uploaded path after authorization",
+          "source": "sites-svc",
+          "anchor": "void Sites::storeSys(",
+          "kind": "call"
+        },
+        {
+          "sender": "sites-svc",
+          "receiver": "sites-data",
+          "action": "Store new content",
+          "data": "File bytes for a new content hash",
+          "source": "sites-svc",
+          "anchor": "tables.open<SitesDataTable>().put({",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Upload site files"
+        },
+        {
+          "start": 6,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 9,
+          "name": "Store the content"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "developer": "verified"
+        }
+      }
+    },
+    {
+      "id": "send-mail",
+      "name": "Reply to a support thread",
+      "description": "The app replies through Chainmail. This trace ends at the action queue.",
+      "interactions": [
+        {
+          "sender": "@Developer",
+          "receiver": "mail-ui",
+          "action": "Send reply",
+          "data": "Recipient, subject and message",
+          "source": "mail-ui",
+          "anchor": "method: z.literal(\"send\")",
+          "kind": "interaction"
+        },
+        {
+          "sender": "mail-ui",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "mail.send",
+          "source": "mail-ui",
+          "anchor": "method: z.literal(\"send\")",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "workshop-plugin",
+          "action": "Dispatch request",
+          "data": "mail.send",
+          "source": "workshop-plugin",
+          "anchor": "fn send(",
+          "kind": "call"
+        },
+        {
+          "sender": "workshop-plugin",
+          "receiver": "mail",
+          "action": "Forward reply",
+          "data": "App and recipient",
+          "source": "workshop-plugin",
+          "anchor": "chainmail::plugin::api::send(",
+          "kind": "call"
+        },
+        {
+          "sender": "mail",
+          "receiver": "queue",
+          "action": "Queue message",
+          "data": "Packed send action",
+          "source": "mail",
+          "anchor": "&chainmail::action_structs::send {",
+          "kind": "queue"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Compose a reply"
+        },
+        {
+          "start": 3,
+          "name": "Route the message"
+        },
+        {
+          "start": 5,
+          "name": "Queue the reply"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "developer": "verified"
+        }
+      }
+    }
+  ]
+}

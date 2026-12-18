@@ -1,0 +1,407 @@
+{
+  "plugin": {
+    "name": "AuthRecover",
+    "kind": "Plugin",
+    "path": "packages/system/AuthRecover/plugin/src/lib.rs"
+  },
+  "auth": {
+    "name": "AuthRecover",
+    "kind": "Service",
+    "path": "packages/system/AuthRecover/service/src/lib.rs"
+  },
+  "accounts": {
+    "name": "Accounts",
+    "kind": "Service",
+    "path": "packages/system/Accounts/src/Accounts.cpp"
+  },
+  "chain": {
+    "name": "Transact",
+    "kind": "Service",
+    "path": "packages/system/Transact/src/Transact.cpp"
+  },
+  "test": {
+    "name": "Recovery harness",
+    "kind": "Test",
+    "path": "packages/system/AuthRecover/service/src/tests.rs"
+  },
+  "login": {
+    "name": "Host login",
+    "kind": "Plugin",
+    "path": "packages/user/Host/plugin/login/src/session.rs"
+  },
+  "session": {
+    "name": "Host auth",
+    "kind": "Plugin",
+    "path": "packages/user/Host/plugin/auth/src/lib.rs"
+  },
+  "users": {
+    "name": "Host accounts",
+    "kind": "Plugin",
+    "path": "packages/user/Host/plugin/accounts/src/lib.rs"
+  },
+  "query": {
+    "name": "Query auth",
+    "kind": "Plugin",
+    "path": "packages/system/Transact/plugin/query-auth/src/lib.rs"
+  },
+  "supervisor": {
+    "name": "Supervisor",
+    "kind": "Runtime",
+    "path": "packages/user/Supervisor/ui/src/supervisor.ts"
+  },
+  "homepage": {
+    "name": "Homepage",
+    "kind": "Plugin",
+    "path": "packages/user/Homepage/plugin/homepage/src/lib.rs"
+  },
+  "token": {
+    "name": "Tokens",
+    "kind": "Plugin",
+    "path": "packages/user/Tokens/plugin/src/lib.rs"
+  },
+  "tokens": {
+    "name": "Tokens",
+    "kind": "Service",
+    "path": "packages/user/Tokens/service/src/lib.rs"
+  },
+  "balances": {
+    "name": "SharedBalance",
+    "kind": "Table",
+    "path": "packages/user/Tokens/service/src/tables.rs"
+  },
+  "ui-credit": {
+    "name": "Send form",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/tokens/hooks/tokens-plugin/use-credit.ts"
+  },
+  "ui-debit": {
+    "name": "Accept transfer",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/tokens/hooks/tokens-plugin/use-debit.ts"
+  },
+  "ui-uncredit": {
+    "name": "Cancel transfer",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/tokens/hooks/tokens-plugin/use-uncredit.ts"
+  },
+  "authtable": {
+    "name": "AuthTable",
+    "kind": "Table",
+    "path": "packages/system/AuthRecover/service/src/lib.rs"
+  },
+  "accounttable": {
+    "name": "AccountTable",
+    "kind": "Table",
+    "path": "packages/system/Accounts/src/Accounts.cpp"
+  },
+  "cache": {
+    "name": "Query tokens",
+    "kind": "Store",
+    "path": "packages/user/Host/plugin/auth/src/lib.rs"
+  },
+  "apps": {
+    "name": "AppsTable",
+    "kind": "Store",
+    "path": "packages/user/Host/plugin/accounts/src/db/apps_table.rs"
+  },
+  "queue": {
+    "name": "Transact",
+    "kind": "Plugin",
+    "path": "packages/system/Transact/plugin/transact/src/lib.rs"
+  },
+  "finish": {
+    "name": "Transact admin",
+    "kind": "Plugin",
+    "path": "packages/system/Transact/plugin/admin/src/lib.rs"
+  },
+  "profiles": {
+    "name": "Profiles",
+    "kind": "Plugin",
+    "path": "packages/user/Profiles/plugin/src/lib.rs"
+  },
+  "book": {
+    "name": "ContactTable",
+    "kind": "Store",
+    "path": "packages/user/Profiles/plugin/src/contact_table.rs"
+  },
+  "contact-create-ui": {
+    "name": "Add a contact",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/contacts/hooks/use-create-contact.ts"
+  },
+  "contact-update-ui": {
+    "name": "Edit a contact",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/contacts/hooks/use-update-contact.ts"
+  },
+  "contact-delete-ui": {
+    "name": "Remove a contact",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/contacts/hooks/use-delete-contact.ts"
+  },
+  "swap-ui": {
+    "name": "Swap form",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/apps/token-swap/hooks/use-swap.ts"
+  },
+  "swap-plugin": {
+    "name": "TokenSwap",
+    "kind": "Plugin",
+    "path": "packages/user/TokenSwap/plugin/src/lib.rs"
+  },
+  "swap-service": {
+    "name": "TokenSwap",
+    "kind": "Service",
+    "path": "packages/user/TokenSwap/service/src/lib.rs"
+  },
+  "peers-ui": {
+    "name": "Peer list",
+    "kind": "UI",
+    "path": "packages/local/XAdmin/ui/src/hooks/use-peers.ts"
+  },
+  "connect-ui": {
+    "name": "Connect form",
+    "kind": "UI",
+    "path": "packages/local/XAdmin/ui/src/hooks/use-connect.ts"
+  },
+  "endpoints": {
+    "name": "Admin client",
+    "kind": "Transport",
+    "path": "packages/local/XAdmin/ui/src/lib/chain-endpoints.ts"
+  },
+  "xpeers": {
+    "name": "XPeers",
+    "kind": "Service",
+    "path": "packages/local/XPeers/src/XPeers.cpp"
+  },
+  "peer-table": {
+    "name": "PeerConnection",
+    "kind": "Table",
+    "path": "packages/local/XPeers/src/XPeers.cpp"
+  },
+  "connect-app": {
+    "name": "App connect button",
+    "kind": "UI",
+    "path": "packages/shared-ui/hooks/use-connect-account.ts"
+  },
+  "login-ui": {
+    "name": "Account picker",
+    "kind": "UI",
+    "path": "packages/user/Host/LoginPrompt/ui/src/hooks/use-connect-account.ts"
+  },
+  "remove-ui": {
+    "name": "Remove account",
+    "kind": "UI",
+    "path": "packages/user/Host/LoginPrompt/ui/src/hooks/use-remove-account.ts"
+  },
+  "login-prompt": {
+    "name": "Login prompt",
+    "kind": "Plugin",
+    "path": "packages/user/Host/LoginPrompt/plugin/src/interfaces/api.rs"
+  },
+  "workshop-plugin": {
+    "name": "Workshop",
+    "kind": "Plugin",
+    "path": "packages/user/Workshop/plugin/src/lib.rs"
+  },
+  "auth-delegate": {
+    "name": "AuthDelegate",
+    "kind": "Plugin",
+    "path": "packages/system/AuthDelegate/plugin/src/lib.rs"
+  },
+  "setcode": {
+    "name": "SetCode",
+    "kind": "Plugin",
+    "path": "packages/system/SetCode/plugin/src/lib.rs"
+  },
+  "sites": {
+    "name": "Sites",
+    "kind": "Plugin",
+    "path": "packages/user/Sites/plugin/src/lib.rs"
+  },
+  "registry": {
+    "name": "Registry",
+    "kind": "Plugin",
+    "path": "packages/user/Registry/plugin/src/lib.rs"
+  },
+  "mail": {
+    "name": "Chainmail",
+    "kind": "Plugin",
+    "path": "packages/user/Chainmail/plugin/src/lib.rs"
+  },
+  "delegate-svc": {
+    "name": "AuthDelegate",
+    "kind": "Service",
+    "path": "packages/system/AuthDelegate/src/AuthDelegate.cpp"
+  },
+  "code-svc": {
+    "name": "SetCode",
+    "kind": "Service",
+    "path": "packages/system/SetCode/src/SetCode.cpp"
+  },
+  "code-table": {
+    "name": "CodeTable",
+    "kind": "Table",
+    "path": "packages/system/SetCode/src/SetCode.cpp"
+  },
+  "sites-svc": {
+    "name": "Sites",
+    "kind": "Service",
+    "path": "packages/user/Sites/src/Sites.cpp"
+  },
+  "sites-data": {
+    "name": "SitesDataTable",
+    "kind": "Table",
+    "path": "packages/user/Sites/src/Sites.cpp"
+  },
+  "registry-svc": {
+    "name": "Registry",
+    "kind": "Service",
+    "path": "packages/user/Registry/service/src/lib.rs"
+  },
+  "create-app-ui": {
+    "name": "Workshop · Create app",
+    "kind": "UI",
+    "path": "packages/user/Workshop/ui/src/hooks/use-create-app.ts"
+  },
+  "edit-listing-ui": {
+    "name": "Workshop · Metadata",
+    "kind": "UI",
+    "path": "packages/user/Workshop/ui/src/hooks/use-set-metadata.ts"
+  },
+  "replace-wasm-ui": {
+    "name": "Workshop · Service code",
+    "kind": "UI",
+    "path": "packages/user/Workshop/ui/src/hooks/use-set-service-code.ts"
+  },
+  "publish-files-ui": {
+    "name": "Workshop · Web files",
+    "kind": "UI",
+    "path": "packages/user/Workshop/ui/src/hooks/use-upload-tree.ts"
+  },
+  "mail-ui": {
+    "name": "Workshop · Support",
+    "kind": "UI",
+    "path": "packages/user/Workshop/ui/src/hooks/use-mail.ts"
+  },
+  "config": {
+    "name": "Config",
+    "kind": "Plugin",
+    "path": "packages/user/Config/plugin/src/lib.rs"
+  },
+  "pkg": {
+    "name": "Packages",
+    "kind": "Plugin",
+    "path": "packages/user/Packages/plugin/src/lib.rs"
+  },
+  "staged": {
+    "name": "StagedTx",
+    "kind": "Plugin",
+    "path": "packages/system/StagedTx/plugin/src/lib.rs"
+  },
+  "vs": {
+    "name": "VirtualServer",
+    "kind": "Plugin",
+    "path": "packages/system/VirtualServer/plugin/src/lib.rs"
+  },
+  "staged-svc": {
+    "name": "StagedTx",
+    "kind": "Service",
+    "path": "packages/system/StagedTx/service/src/lib.rs"
+  },
+  "proposals-table": {
+    "name": "StagedTxTable",
+    "kind": "Table",
+    "path": "packages/system/StagedTx/service/src/db.rs"
+  },
+  "replies-table": {
+    "name": "ResponseTable",
+    "kind": "Table",
+    "path": "packages/system/StagedTx/service/src/db.rs"
+  },
+  "config-install": {
+    "name": "Config · Packages",
+    "kind": "UI",
+    "path": "packages/user/Config/ui/src/hooks/use-install-packages.ts"
+  },
+  "vote-accept": {
+    "name": "Config · Accept",
+    "kind": "UI",
+    "path": "packages/user/Config/ui/src/hooks/use-accept-staged.ts"
+  },
+  "vote-reject": {
+    "name": "Config · Reject",
+    "kind": "UI",
+    "path": "packages/user/Config/ui/src/hooks/use-reject-staged.ts"
+  },
+  "vote-execute": {
+    "name": "Config · Execute",
+    "kind": "UI",
+    "path": "packages/user/Config/ui/src/hooks/use-execute-staged.ts"
+  },
+  "bill-init": {
+    "name": "Config · Fee receiver",
+    "kind": "UI",
+    "path": "packages/user/Config/ui/src/hooks/use-set-fee-receiver-account.tsx"
+  },
+  "bill-enable": {
+    "name": "Config · Enable billing",
+    "kind": "UI",
+    "path": "packages/user/Config/ui/src/hooks/use-set-enable-billing.tsx"
+  },
+  "xadmin": {
+    "name": "XAdmin",
+    "kind": "Service",
+    "path": "packages/local/XAdmin/src/XAdmin.cpp"
+  },
+  "shutdown-table": {
+    "name": "PendingShutdown",
+    "kind": "Table",
+    "path": "packages/local/XAdmin/src/XAdmin.cpp"
+  },
+  "local-admins": {
+    "name": "AdminAccount",
+    "kind": "Table",
+    "path": "packages/local/XAdmin/src/XAdmin.cpp"
+  },
+  "xpackages": {
+    "name": "XPackages",
+    "kind": "Service",
+    "path": "packages/local/XPackages/src/XPackages.cpp"
+  },
+  "local-installed": {
+    "name": "LocalPackages",
+    "kind": "Table",
+    "path": "packages/local/XPackages/src/XPackages.cpp"
+  },
+  "package-api": {
+    "name": "Package client",
+    "kind": "Transport",
+    "path": "packages/local/XAdmin/ui/src/lib/chain-endpoints/package-api.ts"
+  },
+  "menu": {
+    "name": "XAdmin · Node menu",
+    "kind": "UI",
+    "path": "packages/local/XAdmin/ui/src/components/menu-content.tsx"
+  },
+  "peer-list-ui": {
+    "name": "XAdmin · Peers",
+    "kind": "UI",
+    "path": "packages/local/XAdmin/ui/src/peers/peers-page.tsx"
+  },
+  "admins-ui": {
+    "name": "XAdmin · Admins",
+    "kind": "UI",
+    "path": "packages/local/XAdmin/ui/src/configuration/node-admins.tsx"
+  },
+  "local-install": {
+    "name": "XAdmin · Packages",
+    "kind": "UI",
+    "path": "packages/local/XAdmin/ui/src/configuration/node-local-packages/packages-ready.tsx"
+  },
+  "logout-ui": {
+    "name": "Account menu",
+    "kind": "UI",
+    "path": "packages/user/Homepage/ui/src/components/account-menu.tsx"
+  }
+}

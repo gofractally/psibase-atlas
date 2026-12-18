@@ -1,0 +1,221 @@
+{
+  "root": {
+    "id": "node-settings",
+    "name": "Node configuration",
+    "description": "Manage access, server keys and settings on this node.",
+    "children": [
+      {
+        "id": "node-security",
+        "name": "Secure the node",
+        "description": "Manage administrator access and server credentials.",
+        "scenarioIds": [],
+        "children": [
+          {
+            "id": "admins",
+            "name": "Manage administrators",
+            "description": "Choose who can administer this node.",
+            "children": [
+              {
+                "id": "add-admin",
+                "name": "Grant administrator access",
+                "description": "Add an account to the local administrator list.",
+                "children": [],
+                "scenarioIds": [
+                  "grant-admin"
+                ]
+              },
+              {
+                "id": "drop-admin",
+                "name": "Revoke administrator access",
+                "description": "Remove an account from that list.",
+                "children": [],
+                "scenarioIds": [
+                  "revoke-admin"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "server-keys",
+            "name": "Manage server keys",
+            "description": "Use server keys and key devices.",
+            "children": [
+              {
+                "id": "unlock-device",
+                "name": "Unlock a device",
+                "description": "Access keys held by a local device.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/pages/keys-page.tsx"
+                ]
+              },
+              {
+                "id": "make-key",
+                "name": "Create a server key",
+                "description": "Add a signing key to this server.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/pages/keys-page.tsx"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          }
+        ]
+      },
+      {
+        "id": "node-hosts",
+        "name": "Configure hosts",
+        "description": "Add or remove hosts served by this node.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/local/XAdmin/ui/src/configuration/configuration-page.tsx"
+        ]
+      },
+      {
+        "id": "node-log",
+        "name": "Configure logging",
+        "description": "Change the local loggers.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/local/XAdmin/ui/src/configuration/configuration-page.tsx"
+        ]
+      }
+    ],
+    "scenarioIds": [],
+    "icon": "cube"
+  },
+  "scenarios": [
+    {
+      "id": "grant-admin",
+      "name": "Grant access",
+      "description": "Update the list of administrators for one node.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "admins-ui",
+          "action": "Grant access",
+          "data": "Account name",
+          "source": "admins-ui",
+          "anchor": "admin: true });",
+          "kind": "interaction"
+        },
+        {
+          "sender": "admins-ui",
+          "receiver": "endpoints",
+          "action": "Update access",
+          "data": "Account and admin flag",
+          "source": "admins-ui",
+          "anchor": "admin: true });",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xadmin",
+          "action": "Set administrator",
+          "data": "POST /admin_accounts",
+          "source": "endpoints",
+          "anchor": "postJson(\"/admin_accounts\"",
+          "kind": "call"
+        },
+        {
+          "sender": "xadmin",
+          "receiver": "local-admins",
+          "action": "Add administrator",
+          "data": "Account name",
+          "source": "xadmin",
+          "anchor": "adminAccounts.put(",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Choose an account"
+        },
+        {
+          "start": 2,
+          "name": "Send the change"
+        },
+        {
+          "start": 4,
+          "name": "Update local access"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "revoke-admin",
+      "name": "Revoke access",
+      "description": "Update the list of administrators for one node.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "admins-ui",
+          "action": "Revoke access",
+          "data": "Account name",
+          "source": "admins-ui",
+          "anchor": "admin: false });",
+          "kind": "interaction"
+        },
+        {
+          "sender": "admins-ui",
+          "receiver": "endpoints",
+          "action": "Update access",
+          "data": "Account and admin flag",
+          "source": "admins-ui",
+          "anchor": "admin: false });",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xadmin",
+          "action": "Set administrator",
+          "data": "POST /admin_accounts",
+          "source": "endpoints",
+          "anchor": "postJson(\"/admin_accounts\"",
+          "kind": "call"
+        },
+        {
+          "sender": "xadmin",
+          "receiver": "local-admins",
+          "action": "Remove administrator",
+          "data": "Account name",
+          "source": "xadmin",
+          "anchor": "adminAccounts.erase(",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Choose an account"
+        },
+        {
+          "start": 2,
+          "name": "Send the change"
+        },
+        {
+          "start": 4,
+          "name": "Update local access"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    }
+  ]
+}

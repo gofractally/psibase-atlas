@@ -1,0 +1,549 @@
+{
+  "root": {
+    "id": "node-operations",
+    "name": "Node operations",
+    "description": "Bring a node online, monitor it and manage peer connections.",
+    "icon": "network",
+    "children": [
+      {
+        "id": "operate",
+        "name": "Node lifecycle",
+        "description": "Set up, monitor and control a single node in XAdmin.",
+        "children": [
+          {
+            "id": "onboard-node",
+            "name": "Bring a node online",
+            "description": "Set up a new instance.",
+            "children": [
+              {
+                "id": "boot-chain",
+                "name": "Boot a new chain",
+                "description": "Choose initial services and configuration.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/pages/create-page.tsx"
+                ]
+              },
+              {
+                "id": "join-chain",
+                "name": "Join an existing chain",
+                "description": "Connect this node to an existing network through XAdmin.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/pages/join-page.tsx"
+                ],
+                "uses": [
+                  "add-peer"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "monitor",
+            "name": "Monitor a node",
+            "description": "Check node health.",
+            "children": [
+              {
+                "id": "status",
+                "name": "Check node status",
+                "description": "Identify current node conditions.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/hooks/use-statuses.ts"
+                ]
+              },
+              {
+                "id": "performance",
+                "name": "Inspect performance",
+                "description": "Review node performance metrics.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/hooks/use-performance.ts"
+                ]
+              },
+              {
+                "id": "logs",
+                "name": "Read the log",
+                "description": "Inspect events on the node.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/log/logs-page.tsx"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "power",
+            "name": "Control this node",
+            "description": "Manage the local process from XAdmin.",
+            "children": [
+              {
+                "id": "restart",
+                "name": "Restart the node",
+                "description": "Request a local restart.",
+                "children": [],
+                "scenarioIds": [
+                  "restart-node"
+                ]
+              },
+              {
+                "id": "shutdown",
+                "name": "Shut down the node",
+                "description": "Stop the local process.",
+                "children": [],
+                "scenarioIds": [
+                  "shutdown-node"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "cube"
+      },
+      {
+        "id": "network",
+        "name": "Peer connections",
+        "description": "Control this node’s connections and peering permissions in XAdmin.",
+        "children": [
+          {
+            "id": "peer-links",
+            "name": "Manage connections",
+            "description": "Choose nodes to communicate with.",
+            "children": [
+              {
+                "id": "peer-list",
+                "name": "Inspect peers",
+                "description": "See peer URLs and endpoints.",
+                "children": [],
+                "scenarioIds": [
+                  "read-peers"
+                ]
+              },
+              {
+                "id": "add-peer",
+                "name": "Connect to a peer",
+                "description": "Connect by URL and save it.",
+                "children": [],
+                "scenarioIds": [
+                  "connect-peer"
+                ]
+              },
+              {
+                "id": "remove-peer",
+                "name": "Disconnect a peer",
+                "description": "Close a selected connection.",
+                "children": [],
+                "scenarioIds": [
+                  "close-peer"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "peering",
+            "name": "Manage peer access",
+            "description": "Choose which accounts can peer with this node.",
+            "children": [
+              {
+                "id": "allow-peer",
+                "name": "Allow a peer account",
+                "description": "Grant peering access.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/peers/peers-page.tsx"
+                ]
+              },
+              {
+                "id": "deny-peer",
+                "name": "Revoke peer access",
+                "description": "Remove an account from the allowlist.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/local/XAdmin/ui/src/peers/peers-page.tsx"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "data"
+      }
+    ],
+    "scenarioIds": []
+  },
+  "scenarios": [
+    {
+      "id": "restart-node",
+      "name": "Restart node",
+      "description": "XAdmin records a local request for the node process.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "menu",
+          "action": "Restart node",
+          "data": "Local process",
+          "source": "menu",
+          "anchor": "chain.restart()",
+          "kind": "interaction"
+        },
+        {
+          "sender": "menu",
+          "receiver": "endpoints",
+          "action": "Request restart",
+          "data": "Node management command",
+          "source": "menu",
+          "anchor": "chain.restart()",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xadmin",
+          "action": "POST /shutdown",
+          "data": "Restart flag",
+          "source": "endpoints",
+          "anchor": "public async restart()",
+          "kind": "call"
+        },
+        {
+          "sender": "xadmin",
+          "receiver": "shutdown-table",
+          "action": "Record request",
+          "data": "Pending shutdown arguments",
+          "source": "xadmin",
+          "anchor": "table.put(row);",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Choose a command"
+        },
+        {
+          "start": 2,
+          "name": "Contact XAdmin"
+        },
+        {
+          "start": 4,
+          "name": "Register the request"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "shutdown-node",
+      "name": "Shutdown node",
+      "description": "XAdmin records a local request for the node process.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "menu",
+          "action": "Shutdown node",
+          "data": "Local process",
+          "source": "menu",
+          "anchor": "chain.shutdown()",
+          "kind": "interaction"
+        },
+        {
+          "sender": "menu",
+          "receiver": "endpoints",
+          "action": "Request shutdown",
+          "data": "Node management command",
+          "source": "menu",
+          "anchor": "chain.shutdown()",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xadmin",
+          "action": "POST /shutdown",
+          "data": "Default shutdown",
+          "source": "endpoints",
+          "anchor": "public async shutdown()",
+          "kind": "call"
+        },
+        {
+          "sender": "xadmin",
+          "receiver": "shutdown-table",
+          "action": "Record request",
+          "data": "Pending shutdown arguments",
+          "source": "xadmin",
+          "anchor": "table.put(row);",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Choose a command"
+        },
+        {
+          "start": 2,
+          "name": "Contact XAdmin"
+        },
+        {
+          "start": 4,
+          "name": "Register the request"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "read-peers",
+      "name": "List peers",
+      "description": "Refresh peer connections through the node-local GraphQL endpoint.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "peers-ui",
+          "action": "Open peer list",
+          "data": "Peer query",
+          "source": "peers-ui",
+          "anchor": "chain.getPeers()",
+          "kind": "interaction"
+        },
+        {
+          "sender": "peers-ui",
+          "receiver": "endpoints",
+          "action": "Refresh peer list",
+          "data": "Peer query",
+          "source": "peers-ui",
+          "anchor": "chain.getPeers()",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xpeers",
+          "action": "POST GraphQL",
+          "data": "Peer IDs, URLs and endpoints",
+          "source": "endpoints",
+          "anchor": "query { peers {",
+          "kind": "call"
+        },
+        {
+          "sender": "xpeers",
+          "receiver": "peer-table",
+          "action": "Read connections",
+          "data": "Peer rows",
+          "source": "xpeers",
+          "anchor": "XPeers{}.open<PeerConnectionTable>().getIndex<0>()",
+          "kind": "call"
+        },
+        {
+          "sender": "xpeers",
+          "receiver": "endpoints",
+          "action": "Query response",
+          "data": "Peer edges",
+          "source": "endpoints",
+          "anchor": "res.data.peers.edges",
+          "kind": "return"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "peers-ui",
+          "action": "Display peers",
+          "data": "Parsed peer list",
+          "source": "peers-ui",
+          "anchor": "chain.getPeers()",
+          "kind": "return"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Request the peer list"
+        },
+        {
+          "start": 3,
+          "name": "Read connections"
+        },
+        {
+          "start": 5,
+          "name": "Return the results"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "connect-peer",
+      "name": "Connect by URL",
+      "description": "Send the connect request and persist the URL after success.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "connect-ui",
+          "action": "Submit peer URL",
+          "data": "Peer URL",
+          "source": "connect-ui",
+          "anchor": "await chain.connect(param)",
+          "kind": "interaction"
+        },
+        {
+          "sender": "connect-ui",
+          "receiver": "endpoints",
+          "action": "Request connection",
+          "data": "Peer URL",
+          "source": "connect-ui",
+          "anchor": "await chain.connect(param)",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xpeers",
+          "action": "POST /connect",
+          "data": "Peer address",
+          "source": "endpoints",
+          "anchor": "\"x-peers\", \"/connect\"",
+          "kind": "call"
+        },
+        {
+          "sender": "xpeers",
+          "receiver": "xpeers",
+          "action": "Initiate connection",
+          "data": "URL and socket",
+          "source": "xpeers",
+          "anchor": "connect(body.url, socket",
+          "kind": "state"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "connect-ui",
+          "action": "Return peer",
+          "data": "Peer information",
+          "source": "connect-ui",
+          "anchor": "return connectedPeer",
+          "kind": "return"
+        },
+        {
+          "sender": "connect-ui",
+          "receiver": "endpoints",
+          "action": "Persist peer",
+          "data": "Saved URL",
+          "source": "connect-ui",
+          "anchor": "await chain.addPeer(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Enter a peer URL"
+        },
+        {
+          "start": 3,
+          "name": "Connect the peer"
+        },
+        {
+          "start": 5,
+          "name": "Save the address"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "close-peer",
+      "name": "Disconnect a peer",
+      "description": "The node closes an active socket. Removing a saved peer is separate.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "peer-list-ui",
+          "action": "Disconnect peer",
+          "data": "Connection ID",
+          "source": "peer-list-ui",
+          "anchor": "await chain.disconnectPeer(id)",
+          "kind": "interaction"
+        },
+        {
+          "sender": "peer-list-ui",
+          "receiver": "endpoints",
+          "action": "Find connection",
+          "data": "Peer identifier",
+          "source": "peer-list-ui",
+          "anchor": "await chain.disconnectPeer(id)",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "xpeers",
+          "action": "POST /disconnect",
+          "data": "Connection ID",
+          "source": "endpoints",
+          "anchor": "\"x-peers\", \"/disconnect\"",
+          "kind": "call"
+        },
+        {
+          "sender": "xpeers",
+          "receiver": "peer-table",
+          "action": "Find socket",
+          "data": "Lookup by ID",
+          "source": "xpeers",
+          "anchor": "row = table.get(body.id);",
+          "kind": "call"
+        },
+        {
+          "sender": "xpeers",
+          "receiver": "xpeers",
+          "action": "Request close",
+          "data": "Existing socket via XHttp",
+          "source": "xpeers",
+          "anchor": "asyncClose(row->socket)",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Select a peer"
+        },
+        {
+          "start": 3,
+          "name": "Locate the socket"
+        },
+        {
+          "start": 5,
+          "name": "Close the connection"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,544 @@
+{
+  "base": "02b7400a94333358213dffbe0fb5bbeb038698d87faf30e63ad919dea3f2dc3f",
+  "target": "57a5d05def9c949c06d03b7db861494cb6fce8f4e78ced12020870c6cf180415",
+  "items": [
+    {
+      "kind": "actor",
+      "id": "@Partner",
+      "change": "remove",
+      "oldName": "Recovery partner"
+    },
+    {
+      "kind": "actor",
+      "id": "@Recovery",
+      "change": "remove",
+      "oldName": "Recovery UI"
+    },
+    {
+      "kind": "capability",
+      "id": "access",
+      "change": "edit",
+      "oldName": "App access"
+    },
+    {
+      "kind": "capability",
+      "id": "account-access",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "account-policy",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "apps-lifecycle",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "assets",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "deliberate",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "end-session",
+      "change": "edit",
+      "oldName": "Session termination"
+    },
+    {
+      "kind": "capability",
+      "id": "expiry-cleanup",
+      "change": "remove",
+      "oldName": "Session expiry"
+    },
+    {
+      "kind": "capability",
+      "id": "hosting",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "network-policy",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "node-operations",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "node-security",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "node-settings",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "policy",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "profile",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "profile-photo",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "proposals",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "recovery",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "revoke",
+      "change": "edit",
+      "oldName": "Connection removal"
+    },
+    {
+      "kind": "capability",
+      "id": "sessions",
+      "change": "edit"
+    },
+    {
+      "kind": "capability",
+      "id": "sign-out",
+      "change": "add"
+    },
+    {
+      "kind": "capability",
+      "id": "web-deploy",
+      "change": "add"
+    },
+    {
+      "kind": "component",
+      "id": "logout-ui",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "access-ui",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "account-picker",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "admin-ui",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "api",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "app-plugins",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "app-services",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "chain-data",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "client",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "config-ui",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "contact-forms",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "core-services",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "dev-ui",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "identity-plugins",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "interfaces",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "local-data",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "local-services",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "network-plugins",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "node",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "participants",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "plugins",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "query-access",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "services",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "session-control",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "stores",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "system",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "tables",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "transfer-forms",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "transport",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "tx-plugins",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "web-ui",
+      "change": "add"
+    },
+    {
+      "kind": "group",
+      "id": "workshop-plugins",
+      "change": "add"
+    },
+    {
+      "kind": "layout",
+      "id": "layers",
+      "change": "add"
+    },
+    {
+      "kind": "persona",
+      "id": "app-user",
+      "change": "edit"
+    },
+    {
+      "kind": "persona",
+      "id": "developer",
+      "change": "edit"
+    },
+    {
+      "kind": "persona",
+      "id": "network-operator",
+      "change": "edit"
+    },
+    {
+      "kind": "persona",
+      "id": "node-operator",
+      "change": "edit"
+    },
+    {
+      "kind": "scenario",
+      "id": "billing-enable",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "billing-init",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "close-peer",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "connect-peer",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "contact-create-flow",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "contact-delete-flow",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "contact-update-flow",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "create-app",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "credit",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "debit",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "disconnect",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "edit-listing",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "expired",
+      "change": "edit",
+      "oldName": "Expired session detected during connection",
+      "phasesChanged": true,
+      "interactions": [
+        2,
+        3,
+        12
+      ],
+      "removed": [
+        "Check for expiry",
+        "Open account prompt"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "grant-admin",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "install-local",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "logout",
+      "change": "add"
+    },
+    {
+      "kind": "scenario",
+      "id": "partner",
+      "change": "edit",
+      "phasesChanged": true,
+      "interactions": [
+        0
+      ],
+      "removed": [
+        "Set partner",
+        "Invoke plugin",
+        "Choose a partner"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "proposal-accept",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "proposal-execute",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "proposal-reject",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "publish-files",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "read-peers",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "replace-wasm",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "restart-node",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "revoke-admin",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "rotate",
+      "change": "edit",
+      "phasesChanged": true,
+      "interactions": [
+        0
+      ],
+      "removed": [
+        "Replace signing key",
+        "Invoke plugin",
+        "Prepare key change"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "send-mail",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "shutdown-node",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "signin",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "swap-route",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "temporary",
+      "change": "edit",
+      "phasesChanged": true,
+      "interactions": [],
+      "removed": [
+        "Issue recovery key"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "uncredit",
+      "change": "edit",
+      "phasesChanged": true
+    },
+    {
+      "kind": "scenario",
+      "id": "upgrade-package",
+      "change": "edit",
+      "phasesChanged": true
+    }
+  ]
+}

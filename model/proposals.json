@@ -1,0 +1,421 @@
+{
+  "root": {
+    "id": "proposals",
+    "name": "Network decisions",
+    "description": "Review pending changes in Config and act according to network permissions.",
+    "children": [
+      {
+        "id": "deliberate",
+        "name": "Review and decide",
+        "description": "Inspect a proposal before responding to it.",
+        "scenarioIds": [],
+        "children": [
+          {
+            "id": "inspect-proposal",
+            "name": "Inspect pending transactions",
+            "description": "Review the proposer and requested actions.",
+            "children": [],
+            "scenarioIds": [],
+            "sources": [
+              "packages/user/Config/ui/src/pages/pending-transaction.tsx"
+            ]
+          },
+          {
+            "id": "decide",
+            "name": "Respond to a proposal",
+            "description": "Record a decision for the proposed transaction.",
+            "children": [
+              {
+                "id": "approve",
+                "name": "Accept a proposal",
+                "description": "Add an approval. It may trigger execution.",
+                "children": [],
+                "scenarioIds": [
+                  "proposal-accept"
+                ]
+              },
+              {
+                "id": "reject",
+                "name": "Reject a proposal",
+                "description": "Record opposition to a pending change.",
+                "children": [],
+                "scenarioIds": [
+                  "proposal-reject"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          }
+        ]
+      },
+      {
+        "id": "execute",
+        "name": "Execute an authorized change",
+        "description": "Request execution once required approvals are present.",
+        "children": [],
+        "scenarioIds": [
+          "proposal-execute"
+        ]
+      },
+      {
+        "id": "withdraw-proposal",
+        "name": "Withdraw a proposal",
+        "description": "Remove your own proposed transaction.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/user/Config/ui/src/hooks/use-remove-staged.ts"
+        ]
+      }
+    ],
+    "scenarioIds": [],
+    "icon": "cube"
+  },
+  "scenarios": [
+    {
+      "id": "proposal-accept",
+      "name": "Accept a proposal",
+      "description": "Config submits a response to a staged transaction. Execution depends on the authorization rules for its actions.",
+      "interactions": [
+        {
+          "sender": "@Network",
+          "receiver": "vote-accept",
+          "action": "Accept proposal",
+          "data": "Staged transaction ID",
+          "source": "vote-accept",
+          "anchor": "method: \"accept\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "vote-accept",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "accept",
+          "source": "vote-accept",
+          "anchor": "method: \"accept\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Dispatch request",
+          "data": "accept",
+          "source": "config",
+          "anchor": "fn accept(id:",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "staged",
+          "action": "Forward decision",
+          "data": "Proposal identifier",
+          "source": "config",
+          "anchor": "respondent::accept(",
+          "kind": "call"
+        },
+        {
+          "sender": "staged",
+          "receiver": "queue",
+          "action": "Queue accept",
+          "data": "ID and transaction hash",
+          "source": "staged",
+          "anchor": "accept::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "staged-svc",
+          "action": "Accept proposal",
+          "data": "ID and transaction hash",
+          "source": "staged-svc",
+          "anchor": "fn accept(id: u32, txid:",
+          "kind": "call"
+        },
+        {
+          "sender": "staged-svc",
+          "receiver": "replies-table",
+          "action": "Record response",
+          "data": "Accept decision",
+          "source": "replies-table",
+          "anchor": ".put(&Response {",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Select a proposal"
+        },
+        {
+          "start": 4,
+          "name": "Prepare a response"
+        },
+        {
+          "start": 6,
+          "name": "Submit to StagedTx"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "network-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "proposal-reject",
+      "name": "Reject a proposal",
+      "description": "Config submits a response to a staged transaction. Execution depends on the authorization rules for its actions.",
+      "interactions": [
+        {
+          "sender": "@Network",
+          "receiver": "vote-reject",
+          "action": "Reject proposal",
+          "data": "Staged transaction ID",
+          "source": "vote-reject",
+          "anchor": "method: \"reject\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "vote-reject",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "reject",
+          "source": "vote-reject",
+          "anchor": "method: \"reject\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Dispatch request",
+          "data": "reject",
+          "source": "config",
+          "anchor": "fn reject(id:",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "staged",
+          "action": "Forward decision",
+          "data": "Proposal identifier",
+          "source": "config",
+          "anchor": "respondent::reject(",
+          "kind": "call"
+        },
+        {
+          "sender": "staged",
+          "receiver": "queue",
+          "action": "Queue reject",
+          "data": "ID and transaction hash",
+          "source": "staged",
+          "anchor": "reject::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "staged-svc",
+          "action": "Reject proposal",
+          "data": "ID and transaction hash",
+          "source": "staged-svc",
+          "anchor": "fn reject(id: u32, txid:",
+          "kind": "call"
+        },
+        {
+          "sender": "staged-svc",
+          "receiver": "replies-table",
+          "action": "Record response",
+          "data": "Reject decision",
+          "source": "replies-table",
+          "anchor": ".put(&Response {",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Select a proposal"
+        },
+        {
+          "start": 4,
+          "name": "Prepare a response"
+        },
+        {
+          "start": 6,
+          "name": "Submit to StagedTx"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "network-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "proposal-execute",
+      "name": "Execute a proposal",
+      "description": "Config submits a response to a staged transaction. Execution depends on the authorization rules for its actions.",
+      "interactions": [
+        {
+          "sender": "@Network",
+          "receiver": "vote-execute",
+          "action": "Execute proposal",
+          "data": "Staged transaction ID",
+          "source": "vote-execute",
+          "anchor": "method: \"execute\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "vote-execute",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "execute",
+          "source": "vote-execute",
+          "anchor": "method: \"execute\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Dispatch request",
+          "data": "execute",
+          "source": "config",
+          "anchor": "fn execute(id:",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "staged",
+          "action": "Forward decision",
+          "data": "Proposal identifier",
+          "source": "config",
+          "anchor": "respondent::execute(",
+          "kind": "call"
+        },
+        {
+          "sender": "staged",
+          "receiver": "queue",
+          "action": "Queue execute",
+          "data": "ID and transaction hash",
+          "source": "staged",
+          "anchor": "execute::ACTION_NAME",
+          "kind": "queue"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "staged-svc",
+          "action": "Execute proposal",
+          "data": "ID and transaction hash",
+          "source": "staged-svc",
+          "anchor": "fn execute(id: u32, txid:",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Select a proposal"
+        },
+        {
+          "start": 4,
+          "name": "Prepare a response"
+        },
+        {
+          "start": 6,
+          "name": "Submit to StagedTx"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "network-operator": "verified"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "root": {
+    "id": "local-packages",
+    "name": "Node-local software",
+    "description": "Manage packages installed on this node through XAdmin.",
+    "children": [
+      {
+        "id": "local-inventory",
+        "name": "Review local packages",
+        "description": "Inspect the node’s local software.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/local/XAdmin/ui/src/configuration/node-local-packages/local-package-list.tsx"
+        ]
+      },
+      {
+        "id": "local-add",
+        "name": "Install a local package",
+        "description": "Apply a package on this node only.",
+        "children": [],
+        "scenarioIds": [
+          "install-local"
+        ]
+      }
+    ],
+    "scenarioIds": [],
+    "icon": "cube"
+  },
+  "scenarios": [
+    {
+      "id": "install-local",
+      "name": "Install a node-local package",
+      "description": "Selected successful local installation. Manifest, service installation and file uploads are condensed. No network-wide package vote occurs.",
+      "interactions": [
+        {
+          "sender": "@Operator",
+          "receiver": "local-install",
+          "action": "Install package",
+          "data": "Local package file",
+          "source": "local-install",
+          "anchor": "chain.installNodeLocalPackage(file);",
+          "kind": "interaction"
+        },
+        {
+          "sender": "local-install",
+          "receiver": "endpoints",
+          "action": "Read archive",
+          "data": "Services and metadata",
+          "source": "local-install",
+          "anchor": "chain.installNodeLocalPackage(file);",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "package-api",
+          "action": "Start installation",
+          "data": "Local metadata",
+          "source": "endpoints",
+          "anchor": "await callPreinstall(meta)",
+          "kind": "call"
+        },
+        {
+          "sender": "package-api",
+          "receiver": "xpackages",
+          "action": "POST /preinstall",
+          "data": "Local metadata",
+          "source": "package-api",
+          "anchor": "\"x-packages\", \"/preinstall\"",
+          "kind": "call"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "endpoints",
+          "action": "Install services",
+          "data": "Extracted services and site files",
+          "source": "endpoints",
+          "anchor": "await installAllServices(zip, services)",
+          "kind": "state"
+        },
+        {
+          "sender": "endpoints",
+          "receiver": "package-api",
+          "action": "Finish installation",
+          "data": "Installed package metadata",
+          "source": "endpoints",
+          "anchor": "await callPostinstall(meta)",
+          "kind": "call"
+        },
+        {
+          "sender": "package-api",
+          "receiver": "xpackages",
+          "action": "POST /postinstall",
+          "data": "Local metadata",
+          "source": "package-api",
+          "anchor": "\"x-packages\", \"/postinstall\"",
+          "kind": "call"
+        },
+        {
+          "sender": "xpackages",
+          "receiver": "local-installed",
+          "action": "Register package",
+          "data": "Installed package record",
+          "source": "xpackages",
+          "anchor": "table.put(package);",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Read the package"
+        },
+        {
+          "start": 3,
+          "name": "Install local services"
+        },
+        {
+          "start": 6,
+          "name": "Register the package"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "node-operator": "verified"
+        }
+      }
+    }
+  ]
+}

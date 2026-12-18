@@ -1,0 +1,37 @@
+{
+  "@Node": {
+    "name": "psinode",
+    "kind": "Gateway",
+    "role": "/push_transaction"
+  },
+  "@Server": {
+    "name": "Login endpoint",
+    "kind": "Gateway",
+    "role": "/login"
+  },
+  "@Developer": {
+    "name": "Developer",
+    "kind": "Actor",
+    "role": "App owner"
+  },
+  "@Operator": {
+    "name": "Node operator",
+    "kind": "Actor",
+    "role": "Infrastructure"
+  },
+  "@User": {
+    "name": "App user",
+    "kind": "Actor",
+    "role": "Account holder"
+  },
+  "@Role": {
+    "name": "User",
+    "kind": "Actor",
+    "role": "Package proposer"
+  },
+  "@Network": {
+    "name": "Network operator",
+    "kind": "Actor",
+    "role": "Network policy"
+  }
+}

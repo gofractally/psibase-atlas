@@ -1,0 +1,310 @@
+{
+  "root": {
+    "id": "people",
+    "name": "People & profile",
+    "description": "Manage your contacts and public identity.",
+    "children": [
+      {
+        "id": "directory",
+        "name": "Address book",
+        "description": "Keep a personal list of contacts.",
+        "children": [
+          {
+            "id": "contact-create",
+            "name": "Add a contact",
+            "description": "Save an account in your address book.",
+            "children": [],
+            "scenarioIds": [
+              "contact-create-flow"
+            ]
+          },
+          {
+            "id": "contact-update",
+            "name": "Edit a contact",
+            "description": "Change a saved contact’s details.",
+            "children": [],
+            "scenarioIds": [
+              "contact-update-flow"
+            ]
+          },
+          {
+            "id": "contact-delete",
+            "name": "Remove a contact",
+            "description": "Delete an account from your address book.",
+            "children": [],
+            "scenarioIds": [
+              "contact-delete-flow"
+            ]
+          }
+        ],
+        "scenarioIds": []
+      },
+      {
+        "id": "profile",
+        "name": "Public profile",
+        "description": "Control how others see you.",
+        "children": [
+          {
+            "id": "display",
+            "name": "Edit profile",
+            "description": "Change public profile details.",
+            "children": [],
+            "scenarioIds": [],
+            "sources": [
+              "packages/user/Homepage/ui/src/apps/contacts/hooks/use-set-profile.ts"
+            ]
+          },
+          {
+            "id": "profile-photo",
+            "name": "Manage your avatar",
+            "description": "Set or remove your profile picture.",
+            "scenarioIds": [],
+            "children": [
+              {
+                "id": "avatar",
+                "name": "Upload an avatar",
+                "description": "Choose a profile picture.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Homepage/ui/src/apps/contacts/hooks/use-upload-avatar.ts"
+                ]
+              },
+              {
+                "id": "no-avatar",
+                "name": "Remove an avatar",
+                "description": "Clear your picture.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Homepage/ui/src/apps/contacts/hooks/use-remove-avatar.ts"
+                ]
+              }
+            ]
+          }
+        ],
+        "scenarioIds": []
+      }
+    ],
+    "scenarioIds": [],
+    "icon": "partner"
+  },
+  "scenarios": [
+    {
+      "id": "contact-create-flow",
+      "name": "Add a contact",
+      "description": "Save an account in your address book.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "contact-create-ui",
+          "action": "Save contact",
+          "data": "Contact details",
+          "source": "contact-create-ui",
+          "anchor": "method: \"set\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "contact-create-ui",
+          "receiver": "supervisor",
+          "action": "Request set",
+          "data": "Contact details",
+          "source": "contact-create-ui",
+          "anchor": "method: \"set\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Invoke contacts",
+          "data": "Method + arguments",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "profiles",
+          "action": "Forward request",
+          "data": "Contact mutation",
+          "source": "homepage",
+          "anchor": "contacts::set(",
+          "kind": "call"
+        },
+        {
+          "sender": "profiles",
+          "receiver": "book",
+          "action": "Update address book",
+          "data": "Contact record",
+          "source": "book",
+          "anchor": "pub fn set(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Edit contacts"
+        },
+        {
+          "start": 3,
+          "name": "Route the request"
+        },
+        {
+          "start": 5,
+          "name": "Update the address book"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "contact-update-flow",
+      "name": "Edit a contact",
+      "description": "Change a saved contact’s details.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "contact-update-ui",
+          "action": "Save changes",
+          "data": "Contact details",
+          "source": "contact-update-ui",
+          "anchor": "method: \"set\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "contact-update-ui",
+          "receiver": "supervisor",
+          "action": "Request set",
+          "data": "Contact details",
+          "source": "contact-update-ui",
+          "anchor": "method: \"set\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Invoke contacts",
+          "data": "Method + arguments",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "profiles",
+          "action": "Forward request",
+          "data": "Contact mutation",
+          "source": "homepage",
+          "anchor": "contacts::set(",
+          "kind": "call"
+        },
+        {
+          "sender": "profiles",
+          "receiver": "book",
+          "action": "Update address book",
+          "data": "Contact record",
+          "source": "book",
+          "anchor": "pub fn set(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Edit contacts"
+        },
+        {
+          "start": 3,
+          "name": "Route the request"
+        },
+        {
+          "start": 5,
+          "name": "Update the address book"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "contact-delete-flow",
+      "name": "Remove a contact",
+      "description": "Delete an account from your address book.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "contact-delete-ui",
+          "action": "Confirm removal",
+          "data": "Account",
+          "source": "contact-delete-ui",
+          "anchor": "method: \"remove\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "contact-delete-ui",
+          "receiver": "supervisor",
+          "action": "Request remove",
+          "data": "Account",
+          "source": "contact-delete-ui",
+          "anchor": "method: \"remove\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "homepage",
+          "action": "Invoke contacts",
+          "data": "Method + arguments",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "call"
+        },
+        {
+          "sender": "homepage",
+          "receiver": "profiles",
+          "action": "Forward request",
+          "data": "Contact mutation",
+          "source": "homepage",
+          "anchor": "contacts::remove(",
+          "kind": "call"
+        },
+        {
+          "sender": "profiles",
+          "receiver": "book",
+          "action": "Update address book",
+          "data": "Contact record",
+          "source": "book",
+          "anchor": "pub fn remove(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Edit contacts"
+        },
+        {
+          "start": 3,
+          "name": "Route the request"
+        },
+        {
+          "start": 5,
+          "name": "Update the address book"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    }
+  ]
+}

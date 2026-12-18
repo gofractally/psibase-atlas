@@ -1,0 +1,38 @@
+[
+  {
+    "id": "app-user",
+    "name": "App user",
+    "roots": [
+      "account-access",
+      "assets",
+      "people"
+    ]
+  },
+  {
+    "id": "developer",
+    "name": "Developer",
+    "roots": [
+      "apps-lifecycle",
+      "packages"
+    ]
+  },
+  {
+    "id": "node-operator",
+    "name": "Node operator",
+    "roots": [
+      "node-operations",
+      "node-settings",
+      "local-packages"
+    ]
+  },
+  {
+    "id": "network-operator",
+    "name": "Network operator",
+    "roots": [
+      "proposals",
+      "system-packages",
+      "packages",
+      "network-policy"
+    ]
+  }
+]

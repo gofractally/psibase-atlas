@@ -1,0 +1,1097 @@
+{
+  "root": {
+    "id": "account-access",
+    "name": "Account access",
+    "description": "Sign in to apps, end sessions and regain access to an account.",
+    "icon": "sessions",
+    "children": [
+      {
+        "id": "sessions",
+        "name": "Login sessions",
+        "description": "Sign in, log out or remove an account from connected apps.",
+        "children": [
+          {
+            "id": "access",
+            "name": "Sign in to an app",
+            "description": "Choose an account to use with an app.",
+            "scenarioIds": [
+              "signin",
+              "expired"
+            ],
+            "children": []
+          },
+          {
+            "id": "end-session",
+            "name": "End app access",
+            "description": "End this session or remove the account from connected apps.",
+            "children": [
+              {
+                "id": "sign-out",
+                "name": "Log out",
+                "description": "End the current app session and keep the account connected.",
+                "children": [],
+                "scenarioIds": [
+                  "logout"
+                ]
+              },
+              {
+                "id": "revoke",
+                "name": "Remove an account",
+                "description": "Disconnect the selected account from its connected apps.",
+                "scenarioIds": [
+                  "disconnect"
+                ],
+                "children": []
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "icon": "sessions",
+        "scenarioIds": []
+      },
+      {
+        "id": "recovery",
+        "name": "Account recovery",
+        "description": "Plugin and service support for restoring account access through a trusted partner.",
+        "children": [
+          {
+            "id": "delegation",
+            "name": "Recovery partner selection",
+            "description": "Choose who can help you regain access.",
+            "scenarioIds": [
+              "partner"
+            ],
+            "children": []
+          },
+          {
+            "id": "restore",
+            "name": "Access restoration",
+            "description": "Regain control after losing a key.",
+            "children": [
+              {
+                "id": "assistance",
+                "name": "Temporary access",
+                "description": "Help an account holder authorize a new key.",
+                "scenarioIds": [
+                  "temporary"
+                ],
+                "children": []
+              },
+              {
+                "id": "key-change",
+                "name": "Signing key replacement",
+                "description": "Regain control with a new signing key.",
+                "scenarioIds": [
+                  "rotate"
+                ],
+                "children": []
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "icon": "recovery",
+        "scenarioIds": []
+      }
+    ],
+    "scenarioIds": []
+  },
+  "scenarios": [
+    {
+      "id": "signin",
+      "name": "Successful sign-in without a cached token",
+      "description": "Login reuses a valid token or requests a fresh one. This path shows a cache miss.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "login-ui",
+          "action": "Choose account",
+          "data": "Selected account",
+          "source": "login-ui",
+          "anchor": "callLoginPrompt<void>",
+          "kind": "interaction"
+        },
+        {
+          "sender": "login-ui",
+          "receiver": "supervisor",
+          "action": "Call prompt",
+          "data": "host:login-prompt · connectAccount",
+          "source": "login-ui",
+          "anchor": "callLoginPrompt<void>",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "login-prompt",
+          "action": "Dispatch request",
+          "data": "connectAccount",
+          "source": "login-prompt",
+          "anchor": "fn connect_account(",
+          "kind": "call"
+        },
+        {
+          "sender": "login-prompt",
+          "receiver": "login",
+          "action": "Start login",
+          "data": "Account and app",
+          "source": "login-prompt",
+          "anchor": "HostLoginAdmin::login_to_app(",
+          "kind": "call"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "action": "Look up token",
+          "data": "App + user",
+          "source": "login",
+          "anchor": "let token = HostAuth::",
+          "kind": "call"
+        },
+        {
+          "sender": "session",
+          "receiver": "login",
+          "action": "Cache miss",
+          "data": "Cache miss",
+          "source": "login",
+          "anchor": "QueryAuth::get_query_token",
+          "kind": "return"
+        },
+        {
+          "sender": "login",
+          "receiver": "query",
+          "action": "Request on miss",
+          "data": "App + user",
+          "source": "login",
+          "anchor": "QueryAuth::get_query_token",
+          "kind": "call"
+        },
+        {
+          "sender": "query",
+          "receiver": "@Server",
+          "action": "POST /login",
+          "data": "Signed transaction",
+          "source": "query",
+          "anchor": "endpoint: \"/login\"",
+          "kind": "call"
+        },
+        {
+          "sender": "@Server",
+          "receiver": "query",
+          "action": "Login reply",
+          "data": "Login reply",
+          "source": "query",
+          "anchor": "serde_json::from_str::<LoginReply>",
+          "kind": "return"
+        },
+        {
+          "sender": "query",
+          "receiver": "login",
+          "action": "Return access token",
+          "data": "LoginReply.access_token",
+          "source": "query",
+          "anchor": "reply.access_token",
+          "kind": "return"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "action": "Start session",
+          "data": "User, app, token",
+          "source": "login",
+          "anchor": "HostAuth::set_session",
+          "kind": "call"
+        },
+        {
+          "sender": "session",
+          "receiver": "session",
+          "action": "Compute cookie age",
+          "data": "Remaining seconds",
+          "source": "session",
+          "anchor": "query_token::cookie_max_age",
+          "kind": "state"
+        },
+        {
+          "sender": "session",
+          "receiver": "cache",
+          "action": "Cache query token",
+          "data": "Packed token",
+          "source": "session",
+          "anchor": "query_tokens_table(&user).set(",
+          "kind": "state"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Select current user",
+          "data": "User + app",
+          "source": "users",
+          "anchor": "fn set_current_user(",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "apps",
+          "action": "Save current user",
+          "data": "User by app",
+          "source": "apps",
+          "anchor": "fn set_logged_in_user(",
+          "kind": "call"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Connect account",
+          "data": "User + app",
+          "source": "login",
+          "anchor": "HostAccounts::connect(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Choose an account"
+        },
+        {
+          "start": 5,
+          "name": "Obtain a query token"
+        },
+        {
+          "start": 11,
+          "name": "Establish the session"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "expired",
+      "name": "Open the account picker with an expired token",
+      "description": "The app deletes the expired token and clears the current user before opening the picker.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "connect-app",
+          "action": "Connect account",
+          "data": "Request account picker",
+          "source": "connect-app",
+          "anchor": "method: \"connectAccount\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "connect-app",
+          "receiver": "supervisor",
+          "action": "Open connection",
+          "data": "host:login · connectAccount",
+          "source": "connect-app",
+          "anchor": "method: \"connectAccount\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "login",
+          "action": "Dispatch connection request",
+          "data": "Connect request",
+          "source": "login",
+          "anchor": "fn connect_account()",
+          "kind": "call",
+          "sourcePath": "packages/user/Host/plugin/login/src/lib.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "login",
+          "action": "Check for expiry",
+          "data": "Current app before the prompt",
+          "source": "login",
+          "anchor": "session::clear_expired(&app)",
+          "kind": "state",
+          "sourcePath": "packages/user/Host/plugin/login/src/lib.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Find current user",
+          "data": "App",
+          "source": "login",
+          "anchor": "if let Some(user)",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "login",
+          "action": "Current user",
+          "data": "Current user",
+          "source": "login",
+          "anchor": "if let Some(user)",
+          "kind": "return"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "action": "Check token",
+          "data": "App + user",
+          "source": "login",
+          "anchor": "if HostAuth::get_active",
+          "kind": "call"
+        },
+        {
+          "sender": "session",
+          "receiver": "session",
+          "action": "Evaluate lifetime",
+          "data": "JWT expiry − margin − now",
+          "source": "session",
+          "anchor": "pub fn remaining_lifetime(",
+          "kind": "state",
+          "sourcePath": "packages/user/Host/plugin/auth/src/query_token.rs"
+        },
+        {
+          "sender": "session",
+          "receiver": "cache",
+          "action": "Remove invalid token",
+          "data": "Cached token",
+          "source": "session",
+          "anchor": "if !query_token::remaining",
+          "kind": "state"
+        },
+        {
+          "sender": "session",
+          "receiver": "login",
+          "action": "No active token",
+          "data": "No active token",
+          "source": "login",
+          "anchor": "if HostAuth::get_active",
+          "kind": "return"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Clear current user",
+          "data": "App",
+          "source": "users",
+          "anchor": "fn clear_current_user(",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "apps",
+          "action": "Remove current user",
+          "data": "App",
+          "source": "apps",
+          "anchor": "fn clear_logged_in_user(",
+          "kind": "call"
+        },
+        {
+          "sender": "login",
+          "receiver": "login-ui",
+          "kind": "handoff",
+          "action": "Open account prompt",
+          "data": "Connect prompt",
+          "source": "login",
+          "anchor": "Prompt::prompt(\"connect\"",
+          "sourcePath": "packages/user/Host/plugin/login/src/lib.rs"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Check the account"
+        },
+        {
+          "start": 7,
+          "name": "Check the token"
+        },
+        {
+          "start": 9,
+          "name": "Clear session and reopen picker"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "logout",
+      "name": "Log out of this app",
+      "description": "Log out with an active user. The account stays connected.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "logout-ui",
+          "action": "Choose Log out",
+          "data": "Current account",
+          "source": "logout-ui",
+          "anchor": "await logout();",
+          "kind": "interaction"
+        },
+        {
+          "sender": "logout-ui",
+          "receiver": "supervisor",
+          "action": "Request logout",
+          "data": "host:login · api.logout",
+          "source": "logout-ui",
+          "anchor": "method: \"logout\"",
+          "kind": "call",
+          "sourcePath": "packages/shared-ui/hooks/use-logout.ts"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "login",
+          "action": "Dispatch logout",
+          "data": "Calling app",
+          "source": "login",
+          "anchor": "get_assert_top_level_app(\"logout\"",
+          "kind": "call",
+          "sourcePath": "packages/user/Host/plugin/login/src/lib.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "login",
+          "action": "End session",
+          "data": "Current app",
+          "source": "login",
+          "anchor": "pub(crate) fn logout(",
+          "kind": "state"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Check active user",
+          "data": "Current app",
+          "source": "login",
+          "anchor": "if HostAccounts::get_current_user(app).is_some()",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "login",
+          "action": "Active user",
+          "data": "Selected account",
+          "source": "users",
+          "anchor": "AppsTable::new(&app).get_logged_in_user()",
+          "kind": "return",
+          "context": "This path assumes a signed-in account. With no active user the cleanup is skipped."
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "action": "Clear cookie",
+          "data": "App authentication cookie",
+          "source": "session",
+          "anchor": "remove_auth_cookie(&app);",
+          "kind": "call"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Clear current user",
+          "data": "Current app",
+          "source": "users",
+          "anchor": "fn clear_current_user(app:",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "apps",
+          "action": "Update session state",
+          "data": "Remove the current user from the app record",
+          "source": "apps",
+          "anchor": "fn clear_logged_in_user(",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Request logout"
+        },
+        {
+          "start": 4,
+          "name": "Check the session"
+        },
+        {
+          "start": 7,
+          "name": "Clear app access"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "disconnect",
+      "name": "Disconnect account",
+      "description": "Removing an account disconnects it from each connected app. This shows one iteration for the active user.",
+      "interactions": [
+        {
+          "sender": "@User",
+          "receiver": "remove-ui",
+          "action": "Remove account",
+          "data": "Selected account",
+          "source": "remove-ui",
+          "anchor": "callLoginPrompt<void>",
+          "kind": "interaction"
+        },
+        {
+          "sender": "remove-ui",
+          "receiver": "supervisor",
+          "action": "Call prompt",
+          "data": "host:login-prompt · removeAccount",
+          "source": "remove-ui",
+          "anchor": "callLoginPrompt<void>",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "login-prompt",
+          "action": "Dispatch request",
+          "data": "removeAccount",
+          "source": "login-prompt",
+          "anchor": "fn remove_account(",
+          "kind": "call",
+          "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+        },
+        {
+          "sender": "login-prompt",
+          "receiver": "login",
+          "action": "Disconnect app",
+          "data": "Account and app",
+          "source": "login-prompt",
+          "anchor": "HostLoginAdmin::disconnect(&account, &app)",
+          "kind": "call",
+          "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Compare current user",
+          "data": "User + app",
+          "source": "login",
+          "anchor": "if HostAccounts::get_current_user(app).as_deref()",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "login",
+          "action": "Current user",
+          "data": "Current user",
+          "source": "login",
+          "anchor": "if HostAccounts::get_current_user(app).as_deref()",
+          "kind": "return"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "action": "Clear if active",
+          "data": "App",
+          "source": "session",
+          "anchor": "fn clear_cookie(",
+          "kind": "call"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "action": "Forget token",
+          "data": "User + app",
+          "source": "session",
+          "anchor": "fn forget_token(",
+          "kind": "call"
+        },
+        {
+          "sender": "session",
+          "receiver": "cache",
+          "action": "Delete token",
+          "data": "User + app",
+          "source": "session",
+          "anchor": "fn forget_token(",
+          "kind": "call"
+        },
+        {
+          "sender": "login",
+          "receiver": "users",
+          "action": "Disconnect",
+          "data": "User + app",
+          "source": "users",
+          "anchor": "fn disconnect(",
+          "kind": "call"
+        },
+        {
+          "sender": "users",
+          "receiver": "apps",
+          "action": "Remove connection",
+          "data": "Account",
+          "source": "apps",
+          "anchor": "fn disconnect(",
+          "kind": "call"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Find the connection"
+        },
+        {
+          "start": 7,
+          "name": "Clear credentials"
+        },
+        {
+          "start": 10,
+          "name": "Remove access"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        }
+      }
+    },
+    {
+      "id": "partner",
+      "name": "Set recovery partner",
+      "description": "The plugin queues a request to designate an existing account as the recovery partner.",
+      "interactions": [
+        {
+          "sender": "supervisor",
+          "receiver": "plugin",
+          "action": "Call set-recovery",
+          "data": "Account name",
+          "source": "plugin",
+          "anchor": "fn set_recovery(",
+          "kind": "call"
+        },
+        {
+          "sender": "plugin",
+          "receiver": "queue",
+          "action": "Queue setRecovery",
+          "data": "AccountNumber",
+          "source": "plugin",
+          "anchor": ".setRecovery(name)",
+          "kind": "queue"
+        },
+        {
+          "sender": "queue",
+          "receiver": "plugin",
+          "action": "Action queued",
+          "data": "Action queued",
+          "source": "queue",
+          "anchor": "schedule_action(Client::get_sender()",
+          "kind": "return"
+        },
+        {
+          "sender": "plugin",
+          "receiver": "supervisor",
+          "action": "Call result",
+          "data": "Call result",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "return"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "auth",
+          "action": "Run actions",
+          "data": "Action payload",
+          "source": "auth",
+          "anchor": "fn setRecovery(",
+          "kind": "call"
+        },
+        {
+          "sender": "auth",
+          "receiver": "accounts",
+          "action": "Check account exists",
+          "data": "Partner account",
+          "source": "accounts",
+          "anchor": "Accounts::exists(",
+          "kind": "call"
+        },
+        {
+          "sender": "accounts",
+          "receiver": "accounttable",
+          "action": "Read account",
+          "data": "Partner account",
+          "source": "accounts",
+          "anchor": "return accountIndex.get(name);",
+          "kind": "call"
+        },
+        {
+          "sender": "accounts",
+          "receiver": "auth",
+          "action": "Exists",
+          "data": "Exists",
+          "source": "accounts",
+          "anchor": "return getAccount(name) !=",
+          "kind": "return"
+        },
+        {
+          "sender": "auth",
+          "receiver": "authtable",
+          "action": "Save partner",
+          "data": "AuthRow.recovery",
+          "source": "auth",
+          "anchor": "row.recovery = recovery;",
+          "kind": "state"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "finish",
+          "action": "Transaction trace",
+          "data": "Transaction trace",
+          "source": "finish",
+          "anchor": "from_str::<TransactionTrace>",
+          "kind": "return"
+        },
+        {
+          "sender": "finish",
+          "receiver": "supervisor",
+          "action": "Submission result",
+          "data": "Submission result",
+          "source": "supervisor",
+          "anchor": "const txResult = this.supervisorCall(",
+          "kind": "return"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Queue partner selection"
+        },
+        {
+          "start": 5,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 8,
+          "name": "Save the partner"
+        }
+      ],
+      "entry": {
+        "kind": "api",
+        "access": {
+          "app-user": "notFound"
+        },
+        "note": "The trace starts at plugin dispatch. No app screen or CLI command was found for this action."
+      }
+    },
+    {
+      "id": "temporary",
+      "name": "Issue temporary key",
+      "description": "The test submits a temporary key on behalf of the designated partner. The key can authorize setKey for 15 minutes.",
+      "interactions": [
+        {
+          "sender": "test",
+          "receiver": "auth",
+          "action": "Submit recover",
+          "data": "Account + public key",
+          "source": "test",
+          "anchor": ".recover(BOB,",
+          "kind": "call"
+        },
+        {
+          "sender": "auth",
+          "receiver": "auth",
+          "action": "Verify partner",
+          "data": "Sender = row.recovery",
+          "source": "auth",
+          "anchor": ".filter(|row| row.recovery",
+          "kind": "state"
+        },
+        {
+          "sender": "auth",
+          "receiver": "chain",
+          "action": "Read block time",
+          "data": "Block timestamp",
+          "source": "chain",
+          "anchor": "Transact::currentBlock(",
+          "kind": "call"
+        },
+        {
+          "sender": "chain",
+          "receiver": "auth",
+          "action": "Block header",
+          "data": "Block header",
+          "source": "chain",
+          "anchor": "Transact::currentBlock(",
+          "kind": "return"
+        },
+        {
+          "sender": "auth",
+          "receiver": "authtable",
+          "action": "Store temporary key",
+          "data": "RecoveryKey + expiry",
+          "source": "auth",
+          "anchor": "let expiration =",
+          "kind": "state"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Submit the recovery action"
+        },
+        {
+          "start": 2,
+          "name": "Verify the partner"
+        },
+        {
+          "start": 5,
+          "name": "Store the key"
+        }
+      ],
+      "entry": {
+        "kind": "test",
+        "access": {
+          "app-user": "notFound"
+        },
+        "note": "A service test submits the recovery action. No recovery partner screen or CLI command was found."
+      }
+    },
+    {
+      "id": "rotate",
+      "name": "Replace signing key",
+      "description": "The plugin queues the new signing key and its activation in the same transaction.",
+      "interactions": [
+        {
+          "sender": "supervisor",
+          "receiver": "plugin",
+          "action": "Call set-key",
+          "data": "New public key",
+          "source": "plugin",
+          "anchor": "fn set_key(",
+          "kind": "call"
+        },
+        {
+          "sender": "plugin",
+          "receiver": "queue",
+          "action": "Queue setKey + activate",
+          "data": "Claim + two actions",
+          "source": "plugin",
+          "anchor": ".setKey(pubkey",
+          "kind": "queue"
+        },
+        {
+          "sender": "queue",
+          "receiver": "plugin",
+          "action": "Action queued",
+          "data": "Action queued",
+          "source": "queue",
+          "anchor": "schedule_action(Client::get_sender()",
+          "kind": "return"
+        },
+        {
+          "sender": "plugin",
+          "receiver": "supervisor",
+          "action": "Call result",
+          "data": "Call result",
+          "source": "supervisor",
+          "anchor": "const callResult = this.call(args)",
+          "kind": "return"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "finish",
+          "action": "Finish transaction",
+          "data": "Transaction context",
+          "source": "supervisor",
+          "anchor": "\"finish-tx\"",
+          "kind": "call"
+        },
+        {
+          "sender": "finish",
+          "receiver": "finish",
+          "action": "Publish transaction",
+          "data": "Signed transaction",
+          "source": "finish",
+          "anchor": "signed_tx.publish()",
+          "kind": "state"
+        },
+        {
+          "sender": "finish",
+          "receiver": "@Node",
+          "action": "POST transaction",
+          "data": "/push_transaction",
+          "source": "finish",
+          "anchor": "endpoint: \"/push_transaction\"",
+          "kind": "call",
+          "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "auth",
+          "action": "Run actions",
+          "data": "Action payload",
+          "source": "auth",
+          "anchor": "fn setKey(",
+          "kind": "call"
+        },
+        {
+          "sender": "auth",
+          "receiver": "auth",
+          "action": "Check key and expiry",
+          "data": "Recovery claim",
+          "source": "auth",
+          "anchor": "if now <= rkey.expiration",
+          "kind": "state"
+        },
+        {
+          "sender": "auth",
+          "receiver": "auth",
+          "action": "Stage new key",
+          "data": "PENDING",
+          "source": "auth",
+          "anchor": "fn setKey(",
+          "kind": "state"
+        },
+        {
+          "sender": "auth",
+          "receiver": "accounts",
+          "action": "Bump auth sequence",
+          "data": "Account number",
+          "source": "accounts",
+          "anchor": "Accounts::incAuthSeq(",
+          "kind": "call"
+        },
+        {
+          "sender": "accounts",
+          "receiver": "accounttable",
+          "action": "Persist sequence",
+          "data": "Account row",
+          "source": "accounts",
+          "anchor": "++accountRow->authSequence;",
+          "kind": "state"
+        },
+        {
+          "sender": "auth",
+          "receiver": "chain",
+          "action": "Require activation",
+          "data": "Work flag = true",
+          "source": "auth",
+          "anchor": ".setWork(true)",
+          "kind": "call"
+        },
+        {
+          "sender": "auth",
+          "receiver": "auth",
+          "action": "Verify new claim",
+          "data": "Pending key",
+          "source": "auth",
+          "anchor": "                has_key(key)",
+          "kind": "state"
+        },
+        {
+          "sender": "auth",
+          "receiver": "accounts",
+          "action": "Check auth service",
+          "data": "Account number",
+          "source": "auth",
+          "anchor": ".getAuthOf(sender)",
+          "kind": "call"
+        },
+        {
+          "sender": "accounts",
+          "receiver": "auth",
+          "action": "Auth service",
+          "data": "Auth service",
+          "source": "accounts",
+          "anchor": "return accountRow->authService;",
+          "kind": "return"
+        },
+        {
+          "sender": "auth",
+          "receiver": "authtable",
+          "action": "Activate and clear",
+          "data": "New key, no recovery key",
+          "source": "auth",
+          "anchor": "row.rkey = None;",
+          "kind": "state"
+        },
+        {
+          "sender": "auth",
+          "receiver": "chain",
+          "action": "Finish activation",
+          "data": "Work flag = false",
+          "source": "chain",
+          "anchor": "Transact::setWork(",
+          "kind": "call"
+        },
+        {
+          "sender": "@Node",
+          "receiver": "finish",
+          "action": "Transaction trace",
+          "data": "Transaction trace",
+          "source": "finish",
+          "anchor": "from_str::<TransactionTrace>",
+          "kind": "return"
+        },
+        {
+          "sender": "finish",
+          "receiver": "supervisor",
+          "action": "Submission result",
+          "data": "Submission result",
+          "source": "supervisor",
+          "anchor": "const txResult = this.supervisorCall(",
+          "kind": "return"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Queue the key change"
+        },
+        {
+          "start": 5,
+          "name": "Submit the transaction"
+        },
+        {
+          "start": 8,
+          "name": "Replace the key"
+        }
+      ],
+      "entry": {
+        "kind": "api",
+        "access": {
+          "app-user": "notFound"
+        },
+        "note": "The trace starts at plugin dispatch. No app screen or CLI command was found for this action."
+      }
+    }
+  ]
+}

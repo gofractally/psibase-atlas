@@ -1,0 +1,1207 @@
+{
+  "pr": 2159,
+  "title": "Add AuthRecover service",
+  "base": "1a8bbfbbd99a004d4ef9caef4b35dc9a941d9594",
+  "commit": "d89cbf42ee8bc343a1b116c6c4eb2401dc0bd15d",
+  "summary": "AuthRecover lets a designated partner grant a temporary key for replacing an account’s signing key.",
+  "details": [
+    "A new account can start with its creator as recovery partner.",
+    "An existing account can designate another account as its partner.",
+    "A reset requires a current or unexpired recovery key claim and proof of the replacement key in the same transaction.",
+    "Transact aborts if activation remains outstanding."
+  ],
+  "primary": "replace-key-with-temporary-key",
+  "before": {
+    "persona": {
+      "id": "app-user",
+      "name": "App user",
+      "roots": [
+        "account-access"
+      ]
+    },
+    "root": {
+      "id": "account-access",
+      "name": "Account access",
+      "description": "Recover control of an account and maintain its signing key.",
+      "scenarioIds": [],
+      "children": [],
+      "icon": "sessions"
+    },
+    "scenarios": [],
+    "components": {},
+    "actors": {}
+  },
+  "after": {
+    "persona": {
+      "id": "app-user",
+      "name": "App user",
+      "roots": [
+        "account-access"
+      ]
+    },
+    "root": {
+      "id": "account-access",
+      "name": "Account access",
+      "description": "Recover control of an account and maintain its signing key.",
+      "scenarioIds": [],
+      "children": [
+        {
+          "id": "account-recovery",
+          "name": "Recover account access",
+          "description": "Prepare for key loss and restore signing authority with a partner.",
+          "scenarioIds": [],
+          "children": [
+            {
+              "id": "create-account-with-recovery",
+              "name": "Create a recoverable account",
+              "description": "Register a new account with its first signing key and partner.",
+              "scenarioIds": [
+                "create-recoverable-account"
+              ],
+              "children": []
+            },
+            {
+              "id": "set-recovery-partner",
+              "name": "Choose a recovery partner",
+              "description": "Designate the account allowed to issue a temporary key.",
+              "scenarioIds": [
+                "choose-recovery-partner"
+              ],
+              "children": []
+            },
+            {
+              "id": "grant-temporary-access",
+              "name": "Grant temporary reset access",
+              "description": "Allow a partner’s account to replace its signing key for a limited time.",
+              "scenarioIds": [
+                "grant-temporary-key"
+              ],
+              "children": []
+            },
+            {
+              "id": "replace-signing-key",
+              "name": "Replace a signing key",
+              "description": "Activate a new signing key using valid existing authority.",
+              "scenarioIds": [
+                "replace-key-with-current-key",
+                "replace-key-with-temporary-key",
+                "replace-key-after-expiry",
+                "replace-key-without-activation"
+              ],
+              "children": []
+            }
+          ]
+        }
+      ],
+      "icon": "sessions"
+    },
+    "scenarios": [
+      {
+        "id": "create-recoverable-account",
+        "name": "Create an account with a recovery partner",
+        "description": "The creator receives an unmanaged private key and becomes the new account’s initial recovery partner.",
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The Supervisor can dispatch the exported action. The create-account export requires medium authorization or its accounts exemption."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Prepare the transaction"
+          },
+          {
+            "start": 8,
+            "name": "Register the account"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "auth-recover-plugin",
+            "action": "Create account",
+            "data": "Unused account name",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "fn create_account(new_account_name: String) -> Result<String, HostTypes::Error> {"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "host-crypto",
+            "action": "Generate key pair",
+            "data": "Unmanaged signing keys",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "let keypair = HostCrypto::generate_unmanaged_keypair()?;"
+          },
+          {
+            "sender": "host-crypto",
+            "receiver": "auth-recover-plugin",
+            "action": "Return key pair",
+            "data": "Public and private PEM",
+            "kind": "return",
+            "source": "host-crypto",
+            "anchor": "Ok(Keypair {"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-plugin",
+            "action": "Queue newAccount",
+            "data": "Name and DER public key",
+            "kind": "queue",
+            "source": "auth-recover-plugin",
+            "anchor": "MyService::add_to_tx().newAccount(name, key.into());"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "supervisor",
+            "action": "Return private key",
+            "data": "PEM for explicit import",
+            "kind": "return",
+            "source": "auth-recover-plugin",
+            "anchor": "Ok(keypair.private_key)"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "transact-admin",
+            "action": "Finish transaction",
+            "data": "Pending actions and claims",
+            "kind": "call",
+            "source": "supervisor",
+            "anchor": "getCallArgs(\"transact\", \"admin\", \"admin\", \"finish-tx\", []),"
+          },
+          {
+            "sender": "transact-admin",
+            "receiver": "transact",
+            "action": "Submit signed transaction",
+            "data": "newAccount with creator as sender",
+            "kind": "call",
+            "source": "transact-admin",
+            "anchor": "let body = signed_tx.publish()?;"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Create recoverable account",
+            "data": "Name and signing key",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn newAccount(account: AccountNumber, key: SubjectPublicKeyInfo) {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Require a new account",
+            "data": "Auth service auth-rcovr",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().newAccount("
+          },
+          {
+            "sender": "accounts",
+            "receiver": "auth-recover",
+            "action": "Confirm creation",
+            "data": "New account registered",
+            "kind": "return",
+            "source": "accounts",
+            "anchor": "accountTable.put(account);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-table",
+            "action": "Initialize authorization",
+            "data": "Signing key, fingerprint and creator as partner",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "recovery: get_sender(),"
+          }
+        ]
+      },
+      {
+        "id": "choose-recovery-partner",
+        "name": "Choose a partner for an existing account",
+        "description": "An existing authorization row records a different recovery account while retaining the signing key.",
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The Supervisor can dispatch the exported action. The set-recovery export requires high authorization or its homepage exemption."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Prepare the transaction"
+          },
+          {
+            "start": 6,
+            "name": "Verify and save the partner"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "auth-recover-plugin",
+            "action": "Set recovery partner",
+            "data": "Partner account name",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "fn set_recovery(account: String) -> Result<(), HostTypes::Error> {"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "auth-recover-plugin",
+            "action": "Validate name",
+            "data": "Exact account number",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "let name = psibase::AccountNumber::from_exact(&account)"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-plugin",
+            "action": "Queue setRecovery",
+            "data": "Parsed partner account",
+            "kind": "queue",
+            "source": "auth-recover-plugin",
+            "anchor": "MyService::add_to_tx().setRecovery(name);"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "transact-admin",
+            "action": "Finish transaction",
+            "data": "Pending actions and claims",
+            "kind": "call",
+            "source": "supervisor",
+            "anchor": "getCallArgs(\"transact\", \"admin\", \"admin\", \"finish-tx\", []),"
+          },
+          {
+            "sender": "transact-admin",
+            "receiver": "transact",
+            "action": "Submit signed transaction",
+            "data": "setRecovery for the sender",
+            "kind": "call",
+            "source": "transact-admin",
+            "anchor": "let body = signed_tx.publish()?;"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Set partner",
+            "data": "Proposed recovery account",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn setRecovery(recovery: AccountNumber) {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Check existence",
+            "data": "Partner account number",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().exists(recovery),"
+          },
+          {
+            "sender": "accounts",
+            "receiver": "auth-recover",
+            "action": "Confirm account",
+            "data": "Account exists",
+            "kind": "return",
+            "source": "accounts",
+            "anchor": "return getAccount(name) != std::nullopt;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-table",
+            "action": "Update recovery partner",
+            "data": "Existing sender row with selected partner",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "row.recovery = recovery;"
+          }
+        ]
+      },
+      {
+        "id": "grant-temporary-key",
+        "name": "Grant temporary access as the recovery partner",
+        "description": "The registered partner gives the account a key valid for setKey for 15 minutes. The ordinary signing key stays in place.",
+        "entry": {
+          "kind": "test",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The recover action is public on the service. Its concrete caller is a chain test. The plugin has no recover export."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Verify the recovery partner"
+          },
+          {
+            "start": 5,
+            "name": "Limit the reset window"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "recovery-tests",
+            "receiver": "auth-recover",
+            "action": "Request recovery",
+            "data": "Alice supplies a temporary public key for Bob",
+            "kind": "call",
+            "source": "recovery-tests",
+            "anchor": ".recover(BOB, recovery_key.clone())"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-table",
+            "action": "Read authorization",
+            "data": "Target account",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": ".get(&account)"
+          },
+          {
+            "sender": "auth-table",
+            "receiver": "auth-recover",
+            "action": "Return recovery record",
+            "data": "Registered partner for the target",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": ".filter(|row| row.recovery == get_sender())"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-recover",
+            "action": "Match the sender",
+            "data": "Registered recovery partner",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": ".filter(|row| row.recovery == get_sender())"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Read block time",
+            "data": "Reference time for expiry",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "let expiration = transact::Wrapper::call().currentBlock().time.seconds() + RECOVERY_TIME;"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Return block header",
+            "data": "Current block timestamp",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "return getStatus().current;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-table",
+            "action": "Store temporary key",
+            "data": "Recovery key and expiry 15 minutes later",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "row.rkey = Some(RecoveryKey {"
+          }
+        ]
+      },
+      {
+        "id": "replace-key-with-current-key",
+        "name": "Replace a signing key using the current key",
+        "description": "The account authorizes the change with its current key and proves control of the replacement.",
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The Supervisor can dispatch the exported action. The set-key export requires high authorization or an exemption. This path assumes both private keys are available."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Prepare the transaction"
+          },
+          {
+            "start": 7,
+            "name": "Sign with both keys"
+          },
+          {
+            "start": 18,
+            "name": "Authorize the replacement"
+          },
+          {
+            "start": 26,
+            "name": "Activate in the same transaction"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "auth-recover-plugin",
+            "action": "Replace signing key",
+            "data": "Public key in PEM format",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "fn set_key(public_key: HostTypes::Pem) -> Result<(), HostTypes::Error> {"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "host-crypto",
+            "action": "Decode public key",
+            "data": "Replacement PEM",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "let pubkey = HostCrypto::to_der(&public_key)?;"
+          },
+          {
+            "sender": "host-crypto",
+            "receiver": "auth-recover-plugin",
+            "action": "Return public key",
+            "data": "DER bytes",
+            "kind": "return",
+            "source": "host-crypto",
+            "anchor": "Ok(pem.into_contents())"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-plugin",
+            "action": "Request extra signature",
+            "data": "Replacement key claim",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "Transact::add_signature(&to_claim(pubkey.clone()))?;"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-plugin",
+            "action": "Queue setKey",
+            "data": "Replacement public key",
+            "kind": "queue",
+            "source": "auth-recover-plugin",
+            "anchor": "MyService::add_to_tx().setKey(pubkey.into());"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-plugin",
+            "action": "Queue activate",
+            "data": "Same sender and transaction",
+            "kind": "queue",
+            "source": "auth-recover-plugin",
+            "anchor": "MyService::add_to_tx().activate();"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "transact-admin",
+            "action": "Finish transaction",
+            "data": "Two actions and an extra claim",
+            "kind": "call",
+            "source": "supervisor",
+            "anchor": "getCallArgs(\"transact\", \"admin\", \"admin\", \"finish-tx\", []),"
+          },
+          {
+            "sender": "transact-admin",
+            "receiver": "auth-recover-plugin",
+            "action": "Request sender claim",
+            "data": "Account using AuthRecover",
+            "kind": "call",
+            "source": "transact-admin",
+            "anchor": "on_user_auth_claim(plugin_ref, user)",
+            "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "auth-recover-query",
+            "action": "Query signing key",
+            "data": "account(name) → pubkey",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "\"query {{ account(name: \\\"{}\\\") {{ pubkey }} }}\",",
+            "sourcePath": "packages/system/AuthRecover/plugin/src/helpers.rs"
+          },
+          {
+            "sender": "auth-recover-query",
+            "receiver": "auth-table",
+            "action": "Find account",
+            "data": "Sender’s primary key",
+            "kind": "call",
+            "source": "auth-recover-query",
+            "anchor": "AuthTable::read().get_index_pk().get(&name)"
+          },
+          {
+            "sender": "auth-recover-query",
+            "receiver": "auth-recover-plugin",
+            "action": "Return account data",
+            "data": "Current public key",
+            "kind": "return",
+            "source": "auth-recover-query",
+            "anchor": "async fn account(&self, name: AccountNumber) -> Option<AuthRow> {"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-admin",
+            "action": "Supply claim",
+            "data": "Current key for verify-sig",
+            "kind": "return",
+            "source": "auth-recover-plugin",
+            "anchor": "Ok(Some(to_claim(HostCrypto::to_der(&get_pubkey("
+          },
+          {
+            "sender": "transact-admin",
+            "receiver": "auth-recover-plugin",
+            "action": "Request sender proof",
+            "data": "Account and transaction hash",
+            "kind": "call",
+            "source": "transact-admin",
+            "anchor": "on_user_auth_proof(plugin_ref, user, tx_hash)",
+            "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "host-crypto",
+            "action": "Sign hash",
+            "data": "Current key and transaction hash",
+            "kind": "call",
+            "source": "auth-recover-plugin",
+            "anchor": "let signature = HostCrypto::sign(&transaction_hash, &public_key)?;"
+          },
+          {
+            "sender": "auth-recover-plugin",
+            "receiver": "transact-admin",
+            "action": "Supply proof",
+            "data": "Current key signature",
+            "kind": "return",
+            "source": "auth-recover-plugin",
+            "anchor": "Ok(Some(Proof { signature }))"
+          },
+          {
+            "sender": "transact-admin",
+            "receiver": "host-crypto",
+            "action": "Sign extra claim",
+            "data": "Replacement key and transaction hash",
+            "kind": "call",
+            "source": "transact-admin",
+            "anchor": "HostCrypto::sign(tx_hash, &claim.rawData)",
+            "sourcePath": "packages/system/Transact/plugin/admin/src/helpers.rs"
+          },
+          {
+            "sender": "transact-admin",
+            "receiver": "transact",
+            "action": "Submit signed transaction",
+            "data": "setKey and activate with both proofs",
+            "kind": "call",
+            "source": "transact-admin",
+            "anchor": "let body = signed_tx.publish()?;"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Check setKey authority",
+            "data": "Sender, action and claims",
+            "kind": "call",
+            "source": "transact",
+            "anchor": "if (!auth.checkAuthSys(flags, act.sender(), ServiceMethod{act.service(), act.method()},"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Allow setKey",
+            "data": "Current signing key claim",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "row.pubkey.as_ref().map_or(false, |key| has_key(key))"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Stage replacement",
+            "data": "New public key",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn setKey(key: SubjectPublicKeyInfo) {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-recover",
+            "action": "Record pending key",
+            "data": "Sender and proposed key",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "*pending = Some((sender, key));"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Advance authorization sequence",
+            "data": "Sender using AuthRecover",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().incAuthSeq(sender);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Require activation",
+            "data": "Unfinished work for auth-rcovr",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(true);"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Track pending work",
+            "data": "AuthRecover added to remaining work",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "remainingWork.push_back(sender);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Finish setKey",
+            "data": "Pending activation for this sender",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(true);"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Check activate authority",
+            "data": "Same sender and claims",
+            "kind": "call",
+            "source": "transact",
+            "anchor": "if (!auth.checkAuthSys(flags, act.sender(), ServiceMethod{act.service(), act.method()},"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Confirm pending key claim",
+            "data": "Replacement key matches",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "return PENDING.with(|pending| {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Activate key",
+            "data": "Pending replacement for sender",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn activate() {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Check auth service",
+            "data": "Sender account",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().getAuthOf(sender) == me,"
+          },
+          {
+            "sender": "accounts",
+            "receiver": "auth-recover",
+            "action": "Return auth service",
+            "data": "auth-rcovr",
+            "kind": "return",
+            "source": "accounts",
+            "anchor": "return accountRow->authService;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-table",
+            "action": "Save new signing key",
+            "data": "New key and fingerprint, temporary key cleared",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "table.put(&row).unwrap();"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Clear outstanding work",
+            "data": "Activation complete",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(false)"
+          }
+        ]
+      },
+      {
+        "id": "replace-key-with-temporary-key",
+        "name": "Replace a signing key using a temporary key",
+        "description": "The account uses a valid temporary claim to stage a replacement and a new key claim to activate it. Activation clears the temporary key.",
+        "entry": {
+          "kind": "test",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The chain tests submit claims directly. No plugin flow supplying a temporary claim was found."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Submit the reset"
+          },
+          {
+            "start": 2,
+            "name": "Authorize the replacement"
+          },
+          {
+            "start": 12,
+            "name": "Activate in the same transaction"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "recovery-tests",
+            "receiver": "transact",
+            "action": "Push transaction",
+            "data": "setKey and activate with temporary and new claims",
+            "kind": "call",
+            "source": "recovery-tests",
+            "anchor": "trace: chain.push(&SignedTransaction {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Check setKey authority",
+            "data": "Sender, action and claims",
+            "kind": "call",
+            "source": "transact",
+            "anchor": "if (!auth.checkAuthSys(flags, act.sender(), ServiceMethod{act.service(), act.method()},"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Read block time",
+            "data": "Recovery deadline check",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "let now = transact::Wrapper::call().currentBlock().time.seconds();"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Return block header",
+            "data": "Current block timestamp",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "return getStatus().current;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Allow setKey",
+            "data": "Matching temporary key within the deadline",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "if now <= rkey.expiration && has_key(&rkey.key) {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Stage replacement",
+            "data": "New public key",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn setKey(key: SubjectPublicKeyInfo) {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-recover",
+            "action": "Record pending key",
+            "data": "Sender and proposed key",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "*pending = Some((sender, key));"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Advance authorization sequence",
+            "data": "Sender using AuthRecover",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().incAuthSeq(sender);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Require activation",
+            "data": "Unfinished work for auth-rcovr",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(true);"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Track pending work",
+            "data": "AuthRecover added to remaining work",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "remainingWork.push_back(sender);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Finish setKey",
+            "data": "Pending activation for this sender",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(true);"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Check activate authority",
+            "data": "Same sender and claims",
+            "kind": "call",
+            "source": "transact",
+            "anchor": "if (!auth.checkAuthSys(flags, act.sender(), ServiceMethod{act.service(), act.method()},"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Confirm pending key claim",
+            "data": "Replacement key matches",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "return PENDING.with(|pending| {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Activate key",
+            "data": "Pending replacement for sender",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn activate() {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Check auth service",
+            "data": "Sender account",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().getAuthOf(sender) == me,"
+          },
+          {
+            "sender": "accounts",
+            "receiver": "auth-recover",
+            "action": "Return auth service",
+            "data": "auth-rcovr",
+            "kind": "return",
+            "source": "accounts",
+            "anchor": "return accountRow->authService;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-table",
+            "action": "Save new signing key",
+            "data": "New key and fingerprint, temporary key cleared",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "table.put(&row).unwrap();"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Clear outstanding work",
+            "data": "Activation complete",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(false)"
+          }
+        ]
+      },
+      {
+        "id": "replace-key-after-expiry",
+        "name": "Replace a signing key after temporary access expires",
+        "description": "An expired recovery key and the replacement key cannot authorize setKey without the current signing key.",
+        "entry": {
+          "kind": "test",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The chain tests submit claims directly. No plugin flow supplying a temporary claim was found."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Submit the reset"
+          },
+          {
+            "start": 2,
+            "name": "Authorize the replacement"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "recovery-tests",
+            "receiver": "transact",
+            "action": "Push transaction",
+            "data": "setKey and activate after expiry, with temporary and new claims",
+            "kind": "call",
+            "source": "recovery-tests",
+            "anchor": "trace: chain.push(&SignedTransaction {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Check setKey authority",
+            "data": "Sender, action and claims",
+            "kind": "call",
+            "source": "transact",
+            "anchor": "if (!auth.checkAuthSys(flags, act.sender(), ServiceMethod{act.service(), act.method()},"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Read block time",
+            "data": "Recovery deadline check",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "let now = transact::Wrapper::call().currentBlock().time.seconds();"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Return block header",
+            "data": "Current block timestamp",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "return getStatus().current;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-recover",
+            "action": "Reject temporary claim",
+            "data": "Block time exceeds expiry",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "if now <= rkey.expiration && has_key(&rkey.key) {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Deny setKey",
+            "data": "No matching regular key claim",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "row.pubkey.as_ref().map_or(false, |key| has_key(key))"
+          },
+          {
+            "sender": "transact",
+            "receiver": "recovery-tests",
+            "action": "Abort transaction",
+            "data": "Authorization for setKey failed",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "abortMessage(std::format(\"Authorization for {} -> {}::{} failed\","
+          }
+        ]
+      },
+      {
+        "id": "replace-key-without-activation",
+        "name": "Replace a signing key without activation",
+        "description": "Transact aborts when the transaction ends with activation outstanding.",
+        "entry": {
+          "kind": "test",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No matching app UI or CLI caller found in the repository. The chain tests submit claims directly. No plugin flow supplying a temporary claim was found."
+        },
+        "phases": [
+          {
+            "start": 1,
+            "name": "Submit the reset"
+          },
+          {
+            "start": 2,
+            "name": "Authorize the replacement"
+          }
+        ],
+        "interactions": [
+          {
+            "sender": "recovery-tests",
+            "receiver": "transact",
+            "action": "Push transaction",
+            "data": "setKey alone with the temporary claim",
+            "kind": "call",
+            "source": "recovery-tests",
+            "anchor": "trace: chain.push(&SignedTransaction {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Check setKey authority",
+            "data": "Sender, action and claims",
+            "kind": "call",
+            "source": "transact",
+            "anchor": "if (!auth.checkAuthSys(flags, act.sender(), ServiceMethod{act.service(), act.method()},"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Read block time",
+            "data": "Recovery deadline check",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "let now = transact::Wrapper::call().currentBlock().time.seconds();"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Return block header",
+            "data": "Current block timestamp",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "return getStatus().current;"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Allow setKey",
+            "data": "Matching temporary key within the deadline",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "if now <= rkey.expiration && has_key(&rkey.key) {"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Stage replacement",
+            "data": "New public key",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "fn setKey(key: SubjectPublicKeyInfo) {"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "auth-recover",
+            "action": "Record pending key",
+            "data": "Sender and proposed key",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "*pending = Some((sender, key));"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "accounts",
+            "action": "Advance authorization sequence",
+            "data": "Sender using AuthRecover",
+            "kind": "call",
+            "source": "auth-recover",
+            "anchor": "accounts::Wrapper::call().incAuthSeq(sender);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Require activation",
+            "data": "Unfinished work for auth-rcovr",
+            "kind": "state",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(true);"
+          },
+          {
+            "sender": "transact",
+            "receiver": "auth-recover",
+            "action": "Track pending work",
+            "data": "AuthRecover added to remaining work",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "remainingWork.push_back(sender);"
+          },
+          {
+            "sender": "auth-recover",
+            "receiver": "transact",
+            "action": "Finish setKey",
+            "data": "Pending activation for this sender",
+            "kind": "return",
+            "source": "auth-recover",
+            "anchor": "transact::Wrapper::call().setWork(true);"
+          },
+          {
+            "sender": "transact",
+            "receiver": "recovery-tests",
+            "action": "Abort transaction",
+            "data": "Work not completed for auth-rcovr",
+            "kind": "return",
+            "source": "transact",
+            "anchor": "abortMessage(std::format(\"Work not completed: {}\", remainingWork[0].str()));"
+          }
+        ]
+      }
+    ],
+    "components": {
+      "supervisor": {
+        "name": "Supervisor",
+        "kind": "Runtime",
+        "path": "packages/user/Supervisor/ui/src/supervisor.ts"
+      },
+      "auth-recover-plugin": {
+        "name": "AuthRecover plugin",
+        "kind": "Plugin",
+        "path": "packages/system/AuthRecover/plugin/src/lib.rs"
+      },
+      "transact-plugin": {
+        "name": "Transact plugin",
+        "kind": "Plugin",
+        "path": "packages/system/Transact/plugin/transact/src/lib.rs"
+      },
+      "transact-admin": {
+        "name": "Transact admin",
+        "kind": "Plugin",
+        "path": "packages/system/Transact/plugin/admin/src/lib.rs"
+      },
+      "transact": {
+        "name": "Transact",
+        "kind": "Service",
+        "path": "packages/system/Transact/src/Transact.cpp"
+      },
+      "auth-recover": {
+        "name": "AuthRecover",
+        "kind": "Service",
+        "path": "packages/system/AuthRecover/service/src/lib.rs"
+      },
+      "accounts": {
+        "name": "Accounts",
+        "kind": "Service",
+        "path": "packages/system/Accounts/src/Accounts.cpp"
+      },
+      "auth-table": {
+        "name": "AuthTable",
+        "kind": "Table",
+        "path": "packages/system/AuthRecover/service/src/lib.rs"
+      },
+      "host-crypto": {
+        "name": "Host crypto",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/crypto/src/lib.rs"
+      },
+      "recovery-tests": {
+        "name": "Recovery tests",
+        "kind": "Test",
+        "path": "packages/system/AuthRecover/service/src/tests.rs"
+      },
+      "auth-recover-query": {
+        "name": "AuthRecover queries",
+        "kind": "Service",
+        "path": "packages/system/AuthRecover/query-service/src/lib.rs"
+      }
+    },
+    "actors": {}
+  }
+}

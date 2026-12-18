@@ -1,0 +1,278 @@
+{
+  "system": {
+    "name": "Psibase",
+    "children": [
+      "participants",
+      "client",
+      "node"
+    ],
+    "open": true
+  },
+  "participants": {
+    "name": "External participants",
+    "children": [
+      "@User",
+      "@Role",
+      "@Operator",
+      "@Developer",
+      "@Network",
+      "test"
+    ]
+  },
+  "client": {
+    "name": "Client",
+    "children": [
+      "interfaces",
+      "supervisor",
+      "plugins",
+      "stores",
+      "transport"
+    ],
+    "open": true
+  },
+  "interfaces": {
+    "name": "Interfaces",
+    "children": [
+      "web-ui",
+      "access-ui",
+      "dev-ui",
+      "config-ui",
+      "admin-ui"
+    ]
+  },
+  "web-ui": {
+    "name": "Homepage",
+    "children": [
+      "logout-ui",
+      "transfer-forms",
+      "swap-ui",
+      "contact-forms"
+    ]
+  },
+  "access-ui": {
+    "name": "Account access",
+    "children": [
+      "login-ui",
+      "connect-app",
+      "remove-ui"
+    ]
+  },
+  "dev-ui": {
+    "name": "Workshop",
+    "children": [
+      "create-app-ui",
+      "edit-listing-ui",
+      "replace-wasm-ui",
+      "publish-files-ui",
+      "mail-ui"
+    ]
+  },
+  "config-ui": {
+    "name": "Config",
+    "children": [
+      "config-install",
+      "vote-accept",
+      "vote-reject",
+      "vote-execute",
+      "bill-init",
+      "bill-enable"
+    ]
+  },
+  "admin-ui": {
+    "name": "XAdmin",
+    "children": [
+      "menu",
+      "peers-ui",
+      "connect-ui",
+      "peer-list-ui",
+      "admins-ui",
+      "local-install"
+    ]
+  },
+  "plugins": {
+    "name": "Plugins",
+    "children": [
+      "identity-plugins",
+      "app-plugins",
+      "tx-plugins",
+      "workshop-plugins",
+      "network-plugins"
+    ]
+  },
+  "identity-plugins": {
+    "name": "Accounts and login",
+    "children": [
+      "account-picker",
+      "session-control",
+      "query-access",
+      "plugin"
+    ]
+  },
+  "app-plugins": {
+    "name": "User apps",
+    "children": [
+      "homepage",
+      "profiles",
+      "token",
+      "swap-plugin"
+    ]
+  },
+  "tx-plugins": {
+    "name": "Transactions",
+    "children": [
+      "queue",
+      "finish"
+    ]
+  },
+  "workshop-plugins": {
+    "name": "App publishing",
+    "children": [
+      "workshop-plugin",
+      "auth-delegate",
+      "registry",
+      "setcode",
+      "sites",
+      "mail"
+    ]
+  },
+  "network-plugins": {
+    "name": "Network management",
+    "children": [
+      "config",
+      "pkg",
+      "staged",
+      "vs"
+    ]
+  },
+  "stores": {
+    "name": "Client storage",
+    "children": [
+      "cache",
+      "apps",
+      "book"
+    ]
+  },
+  "transport": {
+    "name": "HTTP clients",
+    "children": [
+      "endpoints",
+      "package-api"
+    ]
+  },
+  "node": {
+    "name": "Node",
+    "children": [
+      "api",
+      "services",
+      "tables"
+    ],
+    "open": true
+  },
+  "api": {
+    "name": "HTTP endpoints",
+    "children": [
+      "@Node",
+      "@Server"
+    ]
+  },
+  "services": {
+    "name": "Services",
+    "children": [
+      "core-services",
+      "app-services",
+      "local-services"
+    ]
+  },
+  "core-services": {
+    "name": "System services",
+    "children": [
+      "auth",
+      "accounts",
+      "chain",
+      "delegate-svc",
+      "code-svc",
+      "staged-svc"
+    ]
+  },
+  "app-services": {
+    "name": "App services",
+    "children": [
+      "tokens",
+      "swap-service",
+      "sites-svc",
+      "registry-svc"
+    ]
+  },
+  "local-services": {
+    "name": "Node-local services",
+    "children": [
+      "xadmin",
+      "xpeers",
+      "xpackages"
+    ]
+  },
+  "tables": {
+    "name": "Database tables",
+    "children": [
+      "chain-data",
+      "local-data"
+    ]
+  },
+  "chain-data": {
+    "name": "Chain state",
+    "children": [
+      "authtable",
+      "accounttable",
+      "balances",
+      "code-table",
+      "sites-data",
+      "proposals-table",
+      "replies-table"
+    ]
+  },
+  "local-data": {
+    "name": "Node-local state",
+    "children": [
+      "peer-table",
+      "shutdown-table",
+      "local-admins",
+      "local-installed"
+    ]
+  },
+  "account-picker": {
+    "name": "Account selection",
+    "children": [
+      "login-prompt"
+    ]
+  },
+  "session-control": {
+    "name": "Session management",
+    "children": [
+      "login",
+      "users"
+    ]
+  },
+  "query-access": {
+    "name": "Query authorization",
+    "children": [
+      "session",
+      "query"
+    ]
+  },
+  "transfer-forms": {
+    "name": "Transfer forms",
+    "children": [
+      "ui-credit",
+      "ui-debit",
+      "ui-uncredit"
+    ]
+  },
+  "contact-forms": {
+    "name": "Contact editor",
+    "children": [
+      "contact-create-ui",
+      "contact-update-ui",
+      "contact-delete-ui"
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "name": "User",
+    "kinds": [
+      "Actor"
+    ],
+    "color": "#5946b1",
+    "fill": "#f0edff"
+  },
+  {
+    "name": "Interface",
+    "kinds": [
+      "UI",
+      "Test"
+    ],
+    "color": "#3166b5",
+    "fill": "#eff6ff"
+  },
+  {
+    "name": "Command",
+    "kinds": [
+      "CLI"
+    ],
+    "color": "#4756b2",
+    "fill": "#eeebff"
+  },
+  {
+    "name": "Tools",
+    "kinds": [
+      "Tool"
+    ],
+    "color": "#147364",
+    "fill": "#e7f7f1"
+  },
+  {
+    "name": "Process",
+    "kinds": [
+      "Process"
+    ],
+    "color": "#185c83",
+    "fill": "#e8f3ff"
+  },
+  {
+    "name": "Runtime",
+    "kinds": [
+      "Runtime"
+    ],
+    "color": "#604ad4",
+    "fill": "#eeebff",
+    "span": true
+  },
+  {
+    "name": "Plugins",
+    "kinds": [
+      "Plugin"
+    ],
+    "color": "#09755c",
+    "fill": "#e5f7f0"
+  },
+  {
+    "name": "Local storage",
+    "kinds": [
+      "Store"
+    ],
+    "color": "#7c539a",
+    "fill": "#f7efff"
+  },
+  {
+    "name": "Transport",
+    "kinds": [
+      "Transport"
+    ],
+    "color": "#99600d",
+    "fill": "#fff5dc"
+  },
+  {
+    "name": "Node API",
+    "kinds": [
+      "Gateway"
+    ],
+    "color": "#99600d",
+    "fill": "#fff5dc"
+  },
+  {
+    "name": "Services",
+    "kinds": [
+      "Service"
+    ],
+    "color": "#215f9a",
+    "fill": "#e9f4ff"
+  },
+  {
+    "name": "Storage",
+    "kinds": [
+      "File",
+      "Database"
+    ],
+    "color": "#7151a1",
+    "fill": "#f4edff"
+  },
+  {
+    "name": "Tables",
+    "kinds": [
+      "Table"
+    ],
+    "color": "#7151a1",
+    "fill": "#f4edff"
+  }
+]

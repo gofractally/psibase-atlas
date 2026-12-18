@@ -1,0 +1,295 @@
+{
+  "root": {
+    "id": "network-policy",
+    "name": "Network policy",
+    "description": "Set resource fees, network identity and account rules.",
+    "icon": "cube",
+    "children": [
+      {
+        "id": "billing",
+        "name": "Resource billing",
+        "description": "Configure fees and pricing for network resources in Config.",
+        "children": [
+          {
+            "id": "billing-setup",
+            "name": "Configure billing",
+            "description": "Select the fee recipient and activate billing.",
+            "children": [
+              {
+                "id": "receiver",
+                "name": "Choose the fee recipient",
+                "description": "Initialize billing with the receiving account.",
+                "children": [],
+                "scenarioIds": [
+                  "billing-init"
+                ]
+              },
+              {
+                "id": "enable",
+                "name": "Enable billing",
+                "description": "Request network-wide billing activation.",
+                "children": [],
+                "scenarioIds": [
+                  "billing-enable"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "rates",
+            "name": "Set resource prices",
+            "description": "Manage how prices respond to demand.",
+            "children": [
+              {
+                "id": "cpu-price",
+                "name": "Adjust CPU pricing",
+                "description": "Set CPU thresholds, rates and minimum units.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Config/ui/src/hooks/use-set-cpu-pricing-params.tsx"
+                ]
+              },
+              {
+                "id": "net-price",
+                "name": "Adjust bandwidth pricing",
+                "description": "Set network resource pricing parameters.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Config/ui/src/hooks/use-set-net-pricing-params.tsx"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "cube"
+      },
+      {
+        "id": "policy",
+        "name": "Network settings",
+        "description": "Propose network-wide parameters through Config.",
+        "children": [
+          {
+            "id": "branding",
+            "name": "Manage network identity",
+            "description": "Configure the network’s public identity.",
+            "children": [
+              {
+                "id": "net-name",
+                "name": "Change network name",
+                "description": "Set the name shown to users.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Config/ui/src/hooks/use-set-network-name.tsx"
+                ]
+              },
+              {
+                "id": "net-logo",
+                "name": "Change network logo",
+                "description": "Update the shared network logo.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Config/ui/src/hooks/use-set-logo.ts"
+                ]
+              }
+            ],
+            "scenarioIds": []
+          },
+          {
+            "id": "snap-period",
+            "name": "Set the snapshot interval",
+            "description": "Choose how often the network schedules snapshots.",
+            "children": [],
+            "scenarioIds": [],
+            "sources": [
+              "packages/user/Config/ui/src/hooks/use-set-snapshot.tsx"
+            ]
+          },
+          {
+            "id": "account-policy",
+            "name": "Manage account policy",
+            "description": "Control name markets and account restrictions.",
+            "scenarioIds": [],
+            "children": [
+              {
+                "id": "freeze",
+                "name": "Freeze or unfreeze accounts",
+                "description": "Review and change account restrictions.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Config/ui/src/pages/freeze-accounts.tsx"
+                ]
+              },
+              {
+                "id": "markets",
+                "name": "Manage name markets",
+                "description": "Configure available account name markets.",
+                "children": [],
+                "scenarioIds": [],
+                "sources": [
+                  "packages/user/Config/ui/src/pages/account-marketplace/index.tsx"
+                ]
+              }
+            ]
+          }
+        ],
+        "scenarioIds": [],
+        "icon": "cube"
+      }
+    ],
+    "scenarioIds": []
+  },
+  "scenarios": [
+    {
+      "id": "billing-init",
+      "name": "Fee receiver",
+      "description": "The Config plugin prepares an action for the virtual server. This path stops at the transaction queue. Authorization determines when the change takes effect.",
+      "interactions": [
+        {
+          "sender": "@Network",
+          "receiver": "bill-init",
+          "action": "Fee receiver",
+          "data": "Network billing settings",
+          "source": "bill-init",
+          "anchor": "method: \"initBilling\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "bill-init",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "initBilling",
+          "source": "bill-init",
+          "anchor": "method: \"initBilling\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Dispatch request",
+          "data": "initBilling",
+          "source": "config",
+          "anchor": "fn init_billing(",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "vs",
+          "action": "Request change",
+          "data": "Virtual server policy",
+          "source": "config",
+          "anchor": "admin::init_billing(",
+          "kind": "call"
+        },
+        {
+          "sender": "vs",
+          "receiver": "queue",
+          "action": "Queue policy change",
+          "data": "Virtual server action",
+          "source": "vs",
+          "anchor": "add_to_tx().init_billing(",
+          "kind": "queue"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Set billing options"
+        },
+        {
+          "start": 3,
+          "name": "Prepare the change"
+        },
+        {
+          "start": 5,
+          "name": "Queue the action"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "network-operator": "verified"
+        }
+      }
+    },
+    {
+      "id": "billing-enable",
+      "name": "Enable billing",
+      "description": "The Config plugin prepares an action for the virtual server. This path stops at the transaction queue. Authorization determines when the change takes effect.",
+      "interactions": [
+        {
+          "sender": "@Network",
+          "receiver": "bill-enable",
+          "action": "Enable billing",
+          "data": "Network billing settings",
+          "source": "bill-enable",
+          "anchor": "method: \"enableBilling\"",
+          "kind": "interaction"
+        },
+        {
+          "sender": "bill-enable",
+          "receiver": "supervisor",
+          "action": "Request action",
+          "data": "enableBilling",
+          "source": "bill-enable",
+          "anchor": "method: \"enableBilling\"",
+          "kind": "call"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "config",
+          "action": "Dispatch request",
+          "data": "enableBilling",
+          "source": "config",
+          "anchor": "fn enable_billing(",
+          "kind": "call"
+        },
+        {
+          "sender": "config",
+          "receiver": "vs",
+          "action": "Request change",
+          "data": "Virtual server policy",
+          "source": "config",
+          "anchor": "admin::enable_billing(",
+          "kind": "call"
+        },
+        {
+          "sender": "vs",
+          "receiver": "queue",
+          "action": "Queue policy change",
+          "data": "Virtual server action",
+          "source": "vs",
+          "anchor": "add_to_tx().enable_billing(",
+          "kind": "queue"
+        }
+      ],
+      "phases": [
+        {
+          "start": 1,
+          "name": "Set billing options"
+        },
+        {
+          "start": 3,
+          "name": "Prepare the change"
+        },
+        {
+          "start": 5,
+          "name": "Queue the action"
+        }
+      ],
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "network-operator": "verified"
+        }
+      }
+    }
+  ]
+}

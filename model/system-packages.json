@@ -1,0 +1,42 @@
+{
+  "root": {
+    "id": "system-packages",
+    "name": "System software",
+    "description": "Manage the packages and sources used across the network.",
+    "children": [
+      {
+        "id": "installed",
+        "name": "Review installed packages",
+        "description": "Check which packages are already installed.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/user/Config/ui/src/hooks/use-installed-packages.ts"
+        ]
+      },
+      {
+        "id": "sources",
+        "name": "Manage package sources",
+        "description": "Choose accounts that supply network packages.",
+        "children": [],
+        "scenarioIds": [],
+        "sources": [
+          "packages/user/Config/ui/src/hooks/use-set-sources.ts"
+        ]
+      },
+      {
+        "id": "upgrade",
+        "name": "Upgrade system packages",
+        "description": "Submit the selected versions through the shared proposal process.",
+        "children": [],
+        "scenarioIds": [],
+        "uses": [
+          "submit-upgrade"
+        ]
+      }
+    ],
+    "scenarioIds": [],
+    "icon": "cube"
+  },
+  "scenarios": []
+}

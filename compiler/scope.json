@@ -1,0 +1,11 @@
+{
+  "name":"Psibase",
+  "jobs":[
+    {"id":"connect-app","persona":{"id":"app-user","name":"App user"},"icon":"sessions",
+     "goal":"Trace initiating an account switch from the shared sidebar and choosing an existing imported account in the account picker. Cover both useConnectAccount call sites as separate scenario entries, follow each to the corresponding plugin and demonstrate the handoff or one meaningful result. Scope to one ordinary app context. Verify the plugin identities.",
+     "paths":["packages/shared-ui/hooks/use-connect-account.ts","packages/shared-ui/components/user-sidebar-nav-footer.tsx","packages/user/Host/LoginPrompt/ui/src/","packages/user/Host/LoginPrompt/plugin/src/","packages/user/Host/plugin/login/src/"]},
+    {"id":"account-recovery","persona":{"id":"app-user","name":"App user"},"icon":"recovery",
+     "goal":"Trace designating a recovery partner for an existing account and granting temporary key access as that partner. Establish the supported entry boundary separately for each. Show one concrete path for each outcome.",
+     "paths":["packages/system/AuthRecover/"]}
+  ]
+}

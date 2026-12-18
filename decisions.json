@@ -1,0 +1,50 @@
+{
+  "ownership": [
+    {
+      "path": "packages/user/Host/plugin/auth/src/",
+      "owner": "session",
+      "exceptions": [
+        "cache"
+      ],
+      "reason": "Token lifetime calculations are internal to Host auth. The token store has its own state."
+    },
+    {
+      "path": "packages/user/Host/plugin/login/src/",
+      "owner": "login",
+      "exceptions": [],
+      "reason": "Host login owns its API and session implementation."
+    },
+    {
+      "path": "packages/user/Host/LoginPrompt/plugin/src/",
+      "owner": "login-prompt",
+      "exceptions": [],
+      "reason": "Both exported interfaces belong to Login prompt."
+    },
+    {
+      "path": "packages/system/Transact/plugin/admin/src/",
+      "owner": "finish",
+      "exceptions": [],
+      "reason": "The HTTP publishing helper belongs to Transact admin."
+    },
+    {
+      "path": "packages/shared-ui/hooks/use-logout.ts",
+      "owner": "logout-ui",
+      "exceptions": [],
+      "reason": "The logout hook implements the account menu interaction."
+    }
+  ],
+  "scenarios": {
+    "expired": {
+      "name": "Open the account picker with an expired token",
+      "reason": "Use the same initial condition on both sides. Describe the token check and cleanup in the revision-specific descriptions."
+    }
+  },
+  "accessReview": {
+    "partner": "app-user",
+    "rotate": "app-user",
+    "temporary": "app-user"
+  },
+  "scenarioAliases": {
+    "connect-after-expiry": "expired"
+  }
+}

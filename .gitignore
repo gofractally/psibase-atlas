@@ -1,0 +1,8 @@
+dist/
+.openai/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+.env
+.env.*

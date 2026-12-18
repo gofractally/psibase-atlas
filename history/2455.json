@@ -1,0 +1,2095 @@
+{
+  "pr": 2455,
+  "title": "Tie the browser session to the query token's lifetime",
+  "base": "9ed8fcb6e12fc2cdd69549360c90f2e74a4ec9fc",
+  "commit": "5d2e767cb81ca3f14de7fbeb050cd94518cb3732",
+  "summary": "Direct sign-in now requires a valid cached token, while prompted sign-in can obtain a fresh one.",
+  "details": [
+    "An expired session is cleared before the account prompt opens.",
+    "Logout preserves the cached token until expiry.",
+    "Disconnection forgets the token and updates both connection lists."
+  ],
+  "primary": "direct-sign-in-cache-miss",
+  "before": {
+    "root": {
+      "id": "account-access",
+      "name": "Account access",
+      "description": "Use an account in an app and control which apps retain access.",
+      "children": [
+        {
+          "id": "sign-in",
+          "name": "Sign in to an app",
+          "description": "Start a session with a connected account or choose an imported account through the login prompt.",
+          "children": [],
+          "scenarioIds": [
+            "direct-sign-in-cache-miss",
+            "connect-after-expiry",
+            "prompt-sign-in-cache-miss"
+          ]
+        },
+        {
+          "id": "log-out",
+          "name": "Log out of an app",
+          "description": "Clear the current login while keeping the account connected.",
+          "children": [],
+          "scenarioIds": [
+            "log-out-current-user"
+          ]
+        },
+        {
+          "id": "disconnect-account",
+          "name": "Disconnect an account from an app",
+          "description": "Remove an account from the app’s list of connected accounts.",
+          "children": [],
+          "scenarioIds": [
+            "disconnect-current-account"
+          ]
+        },
+        {
+          "id": "remove-account",
+          "name": "Remove an account from this browser",
+          "description": "Disconnect the account from its apps and remove it from the browser’s account list.",
+          "children": [],
+          "scenarioIds": [
+            "remove-browser-account"
+          ]
+        }
+      ],
+      "scenarioIds": [],
+      "icon": "sessions"
+    },
+    "scenarios": [
+      {
+        "id": "direct-sign-in-cache-miss",
+        "name": "Sign in directly without a cached token",
+        "description": "The app obtains a new query token and signs in the connected account without a prompt.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Check the existing connection"
+          },
+          {
+            "start": 4,
+            "name": "Check cached credentials"
+          },
+          {
+            "start": 7,
+            "name": "Obtain a query token"
+          },
+          {
+            "start": 11,
+            "name": "Start the session"
+          }
+        ],
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No UI or CLI caller of host:login/api.login found in the repository. The account chooser uses the separate host-only login-to-app operation."
+        },
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Request direct login",
+            "data": "Connected account",
+            "anchor": "fn login(",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Check app connection",
+            "data": "Account name",
+            "anchor": "HostAccounts::get_connected_apps(&user).contains(&app)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "List connected apps",
+            "data": "Includes the active app",
+            "anchor": "UserTable::new(&user).get_connected_apps()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-login",
+            "action": "Start login",
+            "data": "Connected account and app",
+            "anchor": "pub(crate) fn login(user:",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Look up query token",
+            "data": "App and account",
+            "anchor": "let token = match HostAuth::get_active_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-login",
+            "action": "Report cache miss",
+            "data": "No token",
+            "anchor": "get_query_token(&user, &app)",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "query-auth",
+            "action": "Request token",
+            "data": "App and account",
+            "anchor": "QueryAuth::get_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "query-auth",
+            "receiver": "host-http",
+            "action": "Submit signed login",
+            "data": "POST /login with loginSys transaction",
+            "anchor": "let response = Server::post(",
+            "source": "query-auth",
+            "kind": "call"
+          },
+          {
+            "sender": "host-http",
+            "receiver": "query-auth",
+            "action": "Return response",
+            "data": "Login reply JSON",
+            "anchor": "Some(body) => Ok(body.into())",
+            "source": "host-http",
+            "kind": "return"
+          },
+          {
+            "sender": "query-auth",
+            "receiver": "host-login",
+            "action": "Extract token",
+            "data": "access_token",
+            "anchor": ".map(|reply| reply.access_token)",
+            "source": "query-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Set session",
+            "data": "Account, app and token",
+            "anchor": "HostAuth::set_session(user, app,",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Request session cookie",
+            "data": "SESSION with a 30-day lifetime",
+            "anchor": "session_cookie_body(query_token, COOKIE_MAX_AGE)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Cache query token",
+            "data": "Account and app",
+            "anchor": "query_tokens_table(&user).set(",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Connect account",
+            "data": "Account in app inventory",
+            "anchor": "HostAccounts::connect(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Set current user",
+            "data": "Selected account",
+            "anchor": "HostAccounts::set_current_user(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          }
+        ]
+      },
+      {
+        "id": "connect-after-expiry",
+        "name": "Start connecting after the current token expires",
+        "description": "Preload accepts the stale token. If preload succeeds, the app requests the prompt with the old login still set.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Request an account switch"
+          },
+          {
+            "start": 3,
+            "name": "Check the session during preload"
+          },
+          {
+            "start": 8,
+            "name": "Prepare the account prompt"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "sidebar",
+            "action": "Select",
+            "data": "Switch account",
+            "anchor": "<DropdownMenuItem onClick={onLogin}>",
+            "source": "sidebar",
+            "kind": "interaction"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "supervisor",
+            "action": "Call host:login",
+            "data": "connectAccount()",
+            "anchor": "method: \"connectAccount\"",
+            "source": "sidebar",
+            "kind": "call",
+            "sourcePath": "packages/shared-ui/hooks/use-connect-account.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "getCallArgs(\"host\", \"accounts\", \"api\", \"get-current-user\"",
+            "source": "supervisor",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "supervisor",
+            "action": "Identify user",
+            "data": "Current account",
+            "anchor": "AppsTable::new(&Client::get_active_app()).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-auth",
+            "action": "Load cached credentials",
+            "data": "App and current user",
+            "anchor": "getCallArgs(\"host\", \"auth\", \"api\", \"get-active-query-token\"",
+            "source": "supervisor",
+            "kind": "call"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "supervisor",
+            "action": "Return cached credentials",
+            "data": "Expired token without a lifetime check",
+            "anchor": "get_query_token(&user, &app)",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "supervisor",
+            "action": "Run auth-service discovery",
+            "data": "Connected accounts",
+            "anchor": "\"get-auth-services\",",
+            "source": "supervisor",
+            "kind": "call"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Start connection",
+            "data": "Top-level app",
+            "anchor": "fn connect_account()",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-prompt",
+            "action": "Request account prompt",
+            "data": "connect without context",
+            "anchor": "Prompt::prompt(\"connect\", None)",
+            "source": "host-login",
+            "kind": "handoff"
+          }
+        ]
+      },
+      {
+        "id": "prompt-sign-in-cache-miss",
+        "name": "Choose an imported account without a cached token",
+        "description": "The prompt records the app before login. The host obtains a token and requests a 30-day cookie.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Choose an imported account"
+          },
+          {
+            "start": 10,
+            "name": "Obtain a query token"
+          },
+          {
+            "start": 14,
+            "name": "Start the session"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "account-chooser",
+            "action": "Choose an account",
+            "data": "Imported account",
+            "anchor": "onLogin={() => handleLogin(name)}",
+            "source": "account-chooser",
+            "kind": "interaction"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "supervisor",
+            "action": "Call host:login-prompt",
+            "data": "connectAccount(account)",
+            "anchor": "callLoginPrompt<void>(\"api\", \"connectAccount\"",
+            "source": "account-chooser",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-connect-account.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "login-prompt",
+            "action": "Dispatch connectAccount",
+            "data": "Selected account",
+            "anchor": "fn connect_account(account:",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Verify import",
+            "data": "Selected account in host inventory",
+            "anchor": "assert!(HostLoginAdmin::get_connected_accounts(HOST_APP)",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Register app",
+            "data": "Selected account and active app",
+            "anchor": "HostLoginAdmin::add_connected_app(&account, &app)",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Record app",
+            "data": "Account’s connected apps",
+            "anchor": "HostAccounts::add_connected_app(&user, &app)",
+            "source": "host-login",
+            "kind": "state"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Sign in to app",
+            "data": "Selected account and active app",
+            "anchor": "HostLoginAdmin::login_to_app(&account, &app)",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Look up query token",
+            "data": "App and account",
+            "anchor": "let token = match HostAuth::get_active_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-login",
+            "action": "Report cache miss",
+            "data": "No token",
+            "anchor": "get_query_token(&user, &app)",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "query-auth",
+            "action": "Request token",
+            "data": "App and account",
+            "anchor": "QueryAuth::get_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "query-auth",
+            "receiver": "host-http",
+            "action": "Submit signed login",
+            "data": "POST /login with loginSys transaction",
+            "anchor": "let response = Server::post(",
+            "source": "query-auth",
+            "kind": "call"
+          },
+          {
+            "sender": "host-http",
+            "receiver": "query-auth",
+            "action": "Return response",
+            "data": "Login reply JSON",
+            "anchor": "Some(body) => Ok(body.into())",
+            "source": "host-http",
+            "kind": "return"
+          },
+          {
+            "sender": "query-auth",
+            "receiver": "host-login",
+            "action": "Extract token",
+            "data": "access_token",
+            "anchor": ".map(|reply| reply.access_token)",
+            "source": "query-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Set session",
+            "data": "Account, app and token",
+            "anchor": "HostAuth::set_session(user, app,",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Request session cookie",
+            "data": "SESSION with a 30-day lifetime",
+            "anchor": "session_cookie_body(query_token, COOKIE_MAX_AGE)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Cache query token",
+            "data": "Account and app",
+            "anchor": "query_tokens_table(&user).set(",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Connect account",
+            "data": "Account in app inventory",
+            "anchor": "HostAccounts::connect(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Set current user",
+            "data": "Selected account",
+            "anchor": "HostAccounts::set_current_user(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "account-chooser",
+            "action": "Finish account selection",
+            "data": "Successful sign-in",
+            "anchor": "prompt.finished()",
+            "source": "account-chooser",
+            "kind": "call"
+          }
+        ]
+      },
+      {
+        "id": "log-out-current-user",
+        "name": "Log out of the current app",
+        "description": "Logout expires the cookie, deletes the cached token and clears the current user. The app connection remains.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Request logout"
+          },
+          {
+            "start": 6,
+            "name": "End the active session"
+          },
+          {
+            "start": 10,
+            "name": "Refresh the app"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "sidebar",
+            "action": "Select",
+            "data": "Log out",
+            "anchor": "<DropdownMenuItem onClick={onLogout}>",
+            "source": "sidebar",
+            "kind": "interaction"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "supervisor",
+            "action": "Call host:login",
+            "data": "logout()",
+            "anchor": "method: \"logout\"",
+            "source": "sidebar",
+            "kind": "call",
+            "sourcePath": "packages/shared-ui/hooks/use-logout.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Log out",
+            "data": "Active app",
+            "anchor": "fn logout()",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if let Some(user) = HostAccounts::get_current_user(app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "Current account",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Clear session",
+            "data": "Account and app",
+            "anchor": "HostAuth::clear_session(&user, app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Expire session cookie",
+            "data": "SESSION with Max-Age 0",
+            "anchor": "session_cookie_body(\"\", 0)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Delete cached token",
+            "data": "Account and app",
+            "anchor": "query_tokens_table(&user).delete(&app)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Clear current user",
+            "data": "Active app",
+            "anchor": "AppsTable::new(&app).clear_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "sidebar",
+            "action": "Reset current user",
+            "data": "No account",
+            "anchor": "context.client.setQueryData(QueryKey.currentUser(), null)",
+            "source": "sidebar",
+            "kind": "state",
+            "sourcePath": "packages/shared-ui/hooks/use-logout.ts"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "sidebar",
+            "action": "Navigate home",
+            "data": "App root",
+            "anchor": "window.location.replace(\"/\")",
+            "source": "sidebar",
+            "kind": "call"
+          }
+        ]
+      },
+      {
+        "id": "disconnect-current-account",
+        "name": "Disconnect the current account from an app",
+        "description": "Disconnection clears credentials and login and removes the account from the app. The account’s own list still includes the app.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Verify the account"
+          },
+          {
+            "start": 6,
+            "name": "End access and remove the connection"
+          }
+        ],
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No repository UI or CLI calls host:login/api.disconnect for a single app. Browser removal calls the admin interface for all apps."
+        },
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Disconnect from app",
+            "data": "Connected account",
+            "anchor": "fn disconnect(account: String)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Check connected accounts",
+            "data": "Active app",
+            "anchor": "HostAccounts::get_connected_accounts(&app).contains(&account)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "List accounts",
+            "data": "Includes requested account",
+            "anchor": "fn get_connected_accounts(app: String)",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if HostAccounts::get_current_user(app).as_deref() == Some(user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "Requested account",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Clear session",
+            "data": "Account and app",
+            "anchor": "HostAuth::clear_session(user, app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Expire session cookie",
+            "data": "SESSION with Max-Age 0",
+            "anchor": "session_cookie_body(\"\", 0)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Delete cached token",
+            "data": "Account and app",
+            "anchor": "query_tokens_table(&user).delete(&app)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Revoke login",
+            "data": "Current account",
+            "anchor": "HostAccounts::revoke_login(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Disconnect account",
+            "data": "Account and app",
+            "anchor": "HostAccounts::disconnect(user, app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Remove account",
+            "data": "App’s connected accounts",
+            "anchor": "AppsTable::new(&app).disconnect(&account)",
+            "source": "host-accounts",
+            "kind": "state"
+          }
+        ]
+      },
+      {
+        "id": "remove-browser-account",
+        "name": "Remove a signed-out account from this browser",
+        "description": "The app and host drop the signed-out account from their lists. Its app token and reverse connection can remain.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Confirm account removal"
+          },
+          {
+            "start": 9,
+            "name": "Disconnect the signed-out account"
+          },
+          {
+            "start": 14,
+            "name": "Remove the browser entry"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "account-chooser",
+            "action": "Confirm removal",
+            "data": "Account on this browser",
+            "anchor": "handleRemoveAccount(name)",
+            "source": "account-chooser",
+            "kind": "interaction"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "supervisor",
+            "action": "Call host:login-prompt",
+            "data": "removeAccount(account)",
+            "anchor": "callLoginPrompt<void>(\"admin\", \"removeAccount\"",
+            "source": "account-chooser",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-remove-account.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "login-prompt",
+            "action": "Dispatch removeAccount",
+            "data": "Selected account",
+            "anchor": "fn remove_account(account:",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "login-prompt",
+            "action": "Authorize removal",
+            "data": "Host calling itself",
+            "anchor": "assert_authorized(FunctionName::remove_account)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Find connected apps",
+            "data": "Selected account",
+            "anchor": "HostLoginAdmin::get_connected_apps(&account)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Read app inventory",
+            "data": "Selected account",
+            "anchor": "fn get_connected_apps(user: String)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Return apps",
+            "data": "One connected app",
+            "anchor": "UserTable::new(&user).get_connected_apps()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "login-prompt",
+            "action": "List apps",
+            "data": "One connected app",
+            "anchor": "fn get_connected_apps(user: String)",
+            "source": "host-login",
+            "kind": "return"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Disconnect from app",
+            "data": "Selected account and app",
+            "anchor": "HostLoginAdmin::disconnect(&account, &app)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if HostAccounts::get_current_user(app).as_deref() == Some(user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "No current user",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Disconnect account",
+            "data": "Account and app",
+            "anchor": "HostAccounts::disconnect(user, app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Remove account",
+            "data": "App’s connected accounts",
+            "anchor": "AppsTable::new(&app).disconnect(&account)",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Disconnect from host",
+            "data": "Selected account and host",
+            "anchor": "HostLoginAdmin::disconnect(&account, HOST_APP)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Remove host connection",
+            "data": "Selected account in the host inventory",
+            "anchor": "HostAccounts::disconnect(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "account-chooser",
+            "action": "Refresh account list",
+            "data": "Invalidate all accounts query",
+            "anchor": "queryKey: QueryKey.getAllAccounts()",
+            "source": "account-chooser",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-remove-account.ts"
+          }
+        ]
+      }
+    ],
+    "persona": {
+      "id": "app-user",
+      "name": "App user",
+      "roots": [
+        "account-access"
+      ]
+    },
+    "actors": {
+      "@app-user": {
+        "name": "App user",
+        "kind": "Actor",
+        "role": "Chooses accounts and manages browser sessions."
+      }
+    },
+    "components": {
+      "supervisor": {
+        "name": "Supervisor",
+        "kind": "Runtime",
+        "path": "packages/user/Supervisor/ui/src/supervisor.ts"
+      },
+      "query-auth": {
+        "name": "Query authentication",
+        "kind": "Plugin",
+        "path": "packages/system/Transact/plugin/query-auth/src/lib.rs"
+      },
+      "sidebar": {
+        "name": "Account menu",
+        "kind": "UI",
+        "path": "packages/shared-ui/components/user-sidebar-nav-footer.tsx"
+      },
+      "account-chooser": {
+        "name": "Account chooser",
+        "kind": "UI",
+        "path": "packages/user/Host/LoginPrompt/ui/src/connect-prompt.tsx"
+      },
+      "login-prompt": {
+        "name": "Login prompt",
+        "kind": "Plugin",
+        "path": "packages/user/Host/LoginPrompt/plugin/src/interfaces/api.rs"
+      },
+      "host-login": {
+        "name": "App sessions",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/login/src/lib.rs"
+      },
+      "host-accounts": {
+        "name": "Account inventory",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/accounts/src/lib.rs"
+      },
+      "host-auth": {
+        "name": "Session credentials",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/auth/src/lib.rs"
+      },
+      "host-prompt": {
+        "name": "Prompt requests",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/prompt/src/lib.rs"
+      },
+      "host-http": {
+        "name": "Host HTTP",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/http/src/lib.rs"
+      }
+    }
+  },
+  "after": {
+    "root": {
+      "id": "account-access",
+      "name": "Account access",
+      "description": "Use an account in an app and control which apps retain access.",
+      "children": [
+        {
+          "id": "sign-in",
+          "name": "Sign in to an app",
+          "description": "Start a session with a connected account or choose an imported account through the login prompt.",
+          "children": [],
+          "scenarioIds": [
+            "direct-sign-in-cache-miss",
+            "connect-after-expiry",
+            "prompt-sign-in-cache-miss"
+          ]
+        },
+        {
+          "id": "log-out",
+          "name": "Log out of an app",
+          "description": "Clear the current login while keeping the account connected.",
+          "children": [],
+          "scenarioIds": [
+            "log-out-current-user"
+          ]
+        },
+        {
+          "id": "disconnect-account",
+          "name": "Disconnect an account from an app",
+          "description": "Remove an account from the app’s list of connected accounts.",
+          "children": [],
+          "scenarioIds": [
+            "disconnect-current-account"
+          ]
+        },
+        {
+          "id": "remove-account",
+          "name": "Remove an account from this browser",
+          "description": "Disconnect the account from its apps and remove it from the browser’s account list.",
+          "children": [],
+          "scenarioIds": [
+            "remove-browser-account"
+          ]
+        }
+      ],
+      "scenarioIds": [],
+      "icon": "sessions"
+    },
+    "scenarios": [
+      {
+        "id": "direct-sign-in-cache-miss",
+        "name": "Sign in directly without a cached token",
+        "description": "A connected account gets a session-expired error directing the app to connect-account.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Check the existing connection"
+          },
+          {
+            "start": 4,
+            "name": "Check cached credentials"
+          }
+        ],
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No UI or CLI caller of host:login/api.login found in the repository. The account chooser uses the separate host-only login-to-app operation."
+        },
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Request direct login",
+            "data": "Connected account",
+            "anchor": "fn login(",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Check app connection",
+            "data": "Account name",
+            "anchor": "HostAccounts::get_connected_apps(&user).contains(&app)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "List connected apps",
+            "data": "Includes the active app",
+            "anchor": "UserTable::new(&user).get_connected_apps()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-login",
+            "action": "Resume session",
+            "data": "Connected account and app",
+            "anchor": "session::resume(&user, &app)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Look up query token",
+            "data": "App and account",
+            "anchor": "let Some(token) = HostAuth::get_active_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-login",
+            "action": "Report cache miss",
+            "data": "No token",
+            "anchor": "let token = get_query_token(&user, &app)?",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "supervisor",
+            "action": "Require reconnection",
+            "data": "SessionExpired for this account",
+            "anchor": "return Err(SessionExpired(user).into())",
+            "source": "host-login",
+            "kind": "return",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          }
+        ]
+      },
+      {
+        "id": "connect-after-expiry",
+        "name": "Start connecting after the current token expires",
+        "description": "Preload drops the expired token and skips auth-service discovery. Login clears the current user before requesting the prompt.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Request an account switch"
+          },
+          {
+            "start": 3,
+            "name": "Check the session during preload"
+          },
+          {
+            "start": 10,
+            "name": "Prepare the account prompt"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "sidebar",
+            "action": "Select",
+            "data": "Switch account",
+            "anchor": "<DropdownMenuItem onClick={onLogin}>",
+            "source": "sidebar",
+            "kind": "interaction"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "supervisor",
+            "action": "Call host:login",
+            "data": "connectAccount()",
+            "anchor": "method: \"connectAccount\"",
+            "source": "sidebar",
+            "kind": "call",
+            "sourcePath": "packages/shared-ui/hooks/use-connect-account.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "getCallArgs(\"host\", \"accounts\", \"api\", \"get-current-user\"",
+            "source": "supervisor",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "supervisor",
+            "action": "Identify user",
+            "data": "Current account",
+            "anchor": "AppsTable::new(&Client::get_active_app()).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-auth",
+            "action": "Load cached credentials",
+            "data": "App and current user",
+            "anchor": "getCallArgs(\"host\", \"auth\", \"api\", \"get-active-query-token\"",
+            "source": "supervisor",
+            "kind": "call"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Check token lifetime",
+            "data": "Expiry minus 30 seconds has passed",
+            "anchor": "const EXPIRY_MARGIN_SECS: i64 = 30",
+            "source": "host-auth",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/auth/src/query_token.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Discard expired token",
+            "data": "Current user and app",
+            "anchor": "if !query_token::remaining_lifetime(&token, Utc::now().timestamp()).is_ok_and(|r| r > 0)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "supervisor",
+            "action": "Report expiry",
+            "data": "No usable token",
+            "anchor": "return None;",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "supervisor",
+            "action": "Skip auth-service discovery",
+            "data": "Current user without token",
+            "anchor": "const auth_services: string[] = sessionExpired",
+            "source": "supervisor",
+            "kind": "call"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Start connection",
+            "data": "Top-level app",
+            "anchor": "fn connect_account()",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if let Some(user) = HostAccounts::get_current_user(app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "Current account",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Look up query token",
+            "data": "App and account",
+            "anchor": "if HostAuth::get_active_query_token(app, &user).is_none()",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-login",
+            "action": "Report cache miss",
+            "data": "No token",
+            "anchor": "let token = get_query_token(&user, &app)?",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Clear stale login",
+            "data": "Active app",
+            "anchor": "AppsTable::new(&app).clear_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-prompt",
+            "action": "Request account prompt",
+            "data": "connect without context",
+            "anchor": "Prompt::prompt(\"connect\", None)",
+            "source": "host-login",
+            "kind": "handoff"
+          }
+        ]
+      },
+      {
+        "id": "prompt-sign-in-cache-miss",
+        "name": "Choose an imported account without a cached token",
+        "description": "The host obtains a token, limits the cookie lifetime to its remaining validity and then records both sides of the connection.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Choose an imported account"
+          },
+          {
+            "start": 8,
+            "name": "Obtain a query token"
+          },
+          {
+            "start": 12,
+            "name": "Start the session"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "account-chooser",
+            "action": "Choose an account",
+            "data": "Imported account",
+            "anchor": "onLogin={() => handleLogin(name)}",
+            "source": "account-chooser",
+            "kind": "interaction"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "supervisor",
+            "action": "Call host:login-prompt",
+            "data": "connectAccount(account)",
+            "anchor": "callLoginPrompt<void>(\"api\", \"connectAccount\"",
+            "source": "account-chooser",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-connect-account.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "login-prompt",
+            "action": "Dispatch connectAccount",
+            "data": "Selected account",
+            "anchor": "fn connect_account(account:",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Verify import",
+            "data": "Selected account in host inventory",
+            "anchor": "assert!(HostLoginAdmin::get_connected_accounts(HOST_APP)",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Sign in to app",
+            "data": "Selected account and active app",
+            "anchor": "HostLoginAdmin::login_to_app(&account, &app)",
+            "source": "login-prompt",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Look up query token",
+            "data": "App and account",
+            "anchor": "let token = HostAuth::get_active_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-login",
+            "action": "Report cache miss",
+            "data": "No token",
+            "anchor": "let token = get_query_token(&user, &app)?",
+            "source": "host-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "query-auth",
+            "action": "Request token",
+            "data": "App and account",
+            "anchor": "QueryAuth::get_query_token(app, user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "query-auth",
+            "receiver": "host-http",
+            "action": "Submit signed login",
+            "data": "POST /login with loginSys transaction",
+            "anchor": "let response = Server::post(",
+            "source": "query-auth",
+            "kind": "call"
+          },
+          {
+            "sender": "host-http",
+            "receiver": "query-auth",
+            "action": "Return response",
+            "data": "Login reply JSON",
+            "anchor": "Some(body) => Ok(body.into())",
+            "source": "host-http",
+            "kind": "return"
+          },
+          {
+            "sender": "query-auth",
+            "receiver": "host-login",
+            "action": "Extract token",
+            "data": "access_token",
+            "anchor": ".map(|reply| reply.access_token)",
+            "source": "query-auth",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Set session",
+            "data": "Account, app and token",
+            "anchor": "HostAuth::set_session(user, app,",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Request session cookie",
+            "data": "SESSION with remaining token lifetime",
+            "anchor": "query_token::cookie_max_age(remaining_lifetime_now(token))",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Cache query token",
+            "data": "Account and app",
+            "anchor": "query_tokens_table(&user).set(",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Set current user",
+            "data": "Selected account",
+            "anchor": "HostAccounts::set_current_user(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Connect account",
+            "data": "Account in app inventory",
+            "anchor": "HostAccounts::connect(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Record app",
+            "data": "App in account inventory",
+            "anchor": "UserTable::new(&account).add_connected_app(&app)",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "account-chooser",
+            "action": "Finish account selection",
+            "data": "Successful sign-in",
+            "anchor": "prompt.finished()",
+            "source": "account-chooser",
+            "kind": "call"
+          }
+        ]
+      },
+      {
+        "id": "log-out-current-user",
+        "name": "Log out of the current app",
+        "description": "Logout expires the cookie and clears the current user. A valid token remains available for direct login.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Request logout"
+          },
+          {
+            "start": 6,
+            "name": "End the active session"
+          },
+          {
+            "start": 9,
+            "name": "Refresh the app"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "sidebar",
+            "action": "Select",
+            "data": "Log out",
+            "anchor": "<DropdownMenuItem onClick={onLogout}>",
+            "source": "sidebar",
+            "kind": "interaction"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "supervisor",
+            "action": "Call host:login",
+            "data": "logout()",
+            "anchor": "method: \"logout\"",
+            "source": "sidebar",
+            "kind": "call",
+            "sourcePath": "packages/shared-ui/hooks/use-logout.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Log out",
+            "data": "Active app",
+            "anchor": "fn logout()",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if HostAccounts::get_current_user(app).is_some()",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "Current account",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Clear cookie",
+            "data": "Active app",
+            "anchor": "fn clear_cookie(app:",
+            "source": "host-auth",
+            "kind": "call"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Expire session cookie",
+            "data": "SESSION with Max-Age 0",
+            "anchor": "session_cookie_body(\"\", 0)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Clear current user",
+            "data": "Active app",
+            "anchor": "AppsTable::new(&app).clear_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "sidebar",
+            "action": "Reset current user",
+            "data": "No account",
+            "anchor": "context.client.setQueryData(QueryKey.currentUser(), null)",
+            "source": "sidebar",
+            "kind": "state",
+            "sourcePath": "packages/shared-ui/hooks/use-logout.ts"
+          },
+          {
+            "sender": "sidebar",
+            "receiver": "sidebar",
+            "action": "Navigate home",
+            "data": "App root",
+            "anchor": "window.location.replace(\"/\")",
+            "source": "sidebar",
+            "kind": "call"
+          }
+        ]
+      },
+      {
+        "id": "disconnect-current-account",
+        "name": "Disconnect the current account from an app",
+        "description": "The app clears the cookie, forgets the token and revokes the login. Both connection lists are updated.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Verify the account"
+          },
+          {
+            "start": 6,
+            "name": "End access and remove the connection"
+          }
+        ],
+        "entry": {
+          "kind": "api",
+          "access": {
+            "app-user": "notFound"
+          },
+          "note": "No repository UI or CLI calls host:login/api.disconnect for a single app. Browser removal calls the admin interface for all apps."
+        },
+        "interactions": [
+          {
+            "sender": "supervisor",
+            "receiver": "host-login",
+            "action": "Disconnect from app",
+            "data": "Connected account",
+            "anchor": "fn disconnect(account: String)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Check connected accounts",
+            "data": "Active app",
+            "anchor": "HostAccounts::get_connected_accounts(&app).contains(&account)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "List accounts",
+            "data": "Includes requested account",
+            "anchor": "fn get_connected_accounts(app: String)",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if HostAccounts::get_current_user(app).as_deref() == Some(user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "Requested account",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Clear cookie",
+            "data": "Active app",
+            "anchor": "fn clear_cookie(app:",
+            "source": "host-auth",
+            "kind": "call"
+          },
+          {
+            "sender": "host-auth",
+            "receiver": "host-auth",
+            "action": "Expire session cookie",
+            "data": "SESSION with Max-Age 0",
+            "anchor": "session_cookie_body(\"\", 0)",
+            "source": "host-auth",
+            "kind": "state"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Forget cached token",
+            "data": "Account and app",
+            "anchor": "HostAuth::forget_token(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Disconnect account",
+            "data": "Account and app",
+            "anchor": "HostAccounts::disconnect(user, app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Revoke login",
+            "data": "Current account",
+            "anchor": "apps_table.revoke_login(&account)",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Remove account",
+            "data": "App’s connected accounts",
+            "anchor": "apps_table.disconnect(&account)",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Remove app",
+            "data": "Account’s connected apps",
+            "anchor": "UserTable::new(&account).remove_connected_app(&app)",
+            "source": "host-accounts",
+            "kind": "state"
+          }
+        ]
+      },
+      {
+        "id": "remove-browser-account",
+        "name": "Remove a signed-out account from this browser",
+        "description": "Removing a signed-out account also deletes its cached app token and clears the reverse connection before removing the host entry.",
+        "phases": [
+          {
+            "start": 1,
+            "name": "Confirm account removal"
+          },
+          {
+            "start": 9,
+            "name": "Disconnect the signed-out account"
+          },
+          {
+            "start": 16,
+            "name": "Remove the browser entry"
+          }
+        ],
+        "entry": {
+          "kind": "interface",
+          "access": {
+            "app-user": "verified"
+          }
+        },
+        "interactions": [
+          {
+            "sender": "@app-user",
+            "receiver": "account-chooser",
+            "action": "Confirm removal",
+            "data": "Account on this browser",
+            "anchor": "handleRemoveAccount(name)",
+            "source": "account-chooser",
+            "kind": "interaction"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "supervisor",
+            "action": "Call host:login-prompt",
+            "data": "removeAccount(account)",
+            "anchor": "callLoginPrompt<void>(\"admin\", \"removeAccount\"",
+            "source": "account-chooser",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-remove-account.ts"
+          },
+          {
+            "sender": "supervisor",
+            "receiver": "login-prompt",
+            "action": "Dispatch removeAccount",
+            "data": "Selected account",
+            "anchor": "fn remove_account(account:",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "login-prompt",
+            "action": "Authorize removal",
+            "data": "Host calling itself",
+            "anchor": "assert_authorized(FunctionName::remove_account)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Find connected apps",
+            "data": "Selected account",
+            "anchor": "HostLoginAdmin::get_connected_apps(&account)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Read app inventory",
+            "data": "Selected account",
+            "anchor": "fn get_connected_apps(user: String)",
+            "source": "host-login",
+            "kind": "call"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Return apps",
+            "data": "One connected app",
+            "anchor": "UserTable::new(&user).get_connected_apps()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "login-prompt",
+            "action": "List apps",
+            "data": "One connected app",
+            "anchor": "fn get_connected_apps(user: String)",
+            "source": "host-login",
+            "kind": "return"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Disconnect from app",
+            "data": "Selected account and app",
+            "anchor": "HostLoginAdmin::disconnect(&account, &app)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Look up current user",
+            "data": "Active app",
+            "anchor": "if HostAccounts::get_current_user(app).as_deref() == Some(user)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-login",
+            "action": "Identify user",
+            "data": "No current user",
+            "anchor": "AppsTable::new(&app).get_logged_in_user()",
+            "source": "host-accounts",
+            "kind": "return"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Forget cached token",
+            "data": "Account and app",
+            "anchor": "HostAuth::forget_token(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Disconnect account",
+            "data": "Account and app",
+            "anchor": "HostAccounts::disconnect(user, app)",
+            "source": "host-login",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Remove account",
+            "data": "App’s connected accounts",
+            "anchor": "apps_table.disconnect(&account)",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "host-accounts",
+            "receiver": "host-accounts",
+            "action": "Remove app",
+            "data": "Account’s connected apps",
+            "anchor": "UserTable::new(&account).remove_connected_app(&app)",
+            "source": "host-accounts",
+            "kind": "state"
+          },
+          {
+            "sender": "login-prompt",
+            "receiver": "host-login",
+            "action": "Disconnect from host",
+            "data": "Selected account and host",
+            "anchor": "HostLoginAdmin::disconnect(&account, HOST_APP)",
+            "source": "login-prompt",
+            "kind": "call",
+            "sourcePath": "packages/user/Host/LoginPrompt/plugin/src/interfaces/admin.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-auth",
+            "action": "Forget host token",
+            "data": "Selected account and host",
+            "anchor": "HostAuth::forget_token(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "host-login",
+            "receiver": "host-accounts",
+            "action": "Remove host connection",
+            "data": "Selected account in the host inventory",
+            "anchor": "HostAccounts::disconnect(user, app)",
+            "source": "host-login",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+          },
+          {
+            "sender": "account-chooser",
+            "receiver": "account-chooser",
+            "action": "Refresh account list",
+            "data": "Invalidate all accounts query",
+            "anchor": "queryKey: QueryKey.getAllAccounts()",
+            "source": "account-chooser",
+            "kind": "state",
+            "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-remove-account.ts"
+          }
+        ]
+      }
+    ],
+    "persona": {
+      "id": "app-user",
+      "name": "App user",
+      "roots": [
+        "account-access"
+      ]
+    },
+    "actors": {
+      "@app-user": {
+        "name": "App user",
+        "kind": "Actor",
+        "role": "Chooses accounts and manages browser sessions."
+      }
+    },
+    "components": {
+      "supervisor": {
+        "name": "Supervisor",
+        "kind": "Runtime",
+        "path": "packages/user/Supervisor/ui/src/supervisor.ts"
+      },
+      "query-auth": {
+        "name": "Query authentication",
+        "kind": "Plugin",
+        "path": "packages/system/Transact/plugin/query-auth/src/lib.rs"
+      },
+      "sidebar": {
+        "name": "Account menu",
+        "kind": "UI",
+        "path": "packages/shared-ui/components/user-sidebar-nav-footer.tsx"
+      },
+      "account-chooser": {
+        "name": "Account chooser",
+        "kind": "UI",
+        "path": "packages/user/Host/LoginPrompt/ui/src/connect-prompt.tsx"
+      },
+      "login-prompt": {
+        "name": "Login prompt",
+        "kind": "Plugin",
+        "path": "packages/user/Host/LoginPrompt/plugin/src/interfaces/api.rs"
+      },
+      "host-login": {
+        "name": "App sessions",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/login/src/lib.rs"
+      },
+      "host-accounts": {
+        "name": "Account inventory",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/accounts/src/lib.rs"
+      },
+      "host-auth": {
+        "name": "Session credentials",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/auth/src/lib.rs"
+      },
+      "host-prompt": {
+        "name": "Prompt requests",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/prompt/src/lib.rs"
+      },
+      "host-http": {
+        "name": "Host HTTP",
+        "kind": "Plugin",
+        "path": "packages/user/Host/plugin/http/src/lib.rs"
+      }
+    }
+  }
+}

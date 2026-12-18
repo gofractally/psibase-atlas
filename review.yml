@@ -1,0 +1,35 @@
+name: Atlas review packet
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python -m pip install -r atlas/requirements.txt
+      - name: Find existing scenarios and discovery candidates
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
+        run: |
+          python atlas/atlas.py affected --base "$BASE" > affected.json
+          python atlas/facts.py --base "$BASE" > facts.json
+          cp atlas/COMPILE.md atlas/REVIEW.md atlas/GROUPING.md atlas/decisions.json .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atlas-review
+          path: |
+            affected.json
+            facts.json
+            COMPILE.md
+            REVIEW.md
+            GROUPING.md
+            decisions.json
+      - run: python atlas/test_decisions.py
+      - run: python atlas/atlas.py build
+      - run: python atlas/atlas.py validate

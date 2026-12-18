@@ -1,0 +1,315 @@
+{
+  "revision": "5beda8b2565e129a6eb67e19f6edcac2f13c0104",
+  "root": {
+    "id": "connect-app",
+    "icon": "sessions",
+    "name": "Switch the account used by an app",
+    "description": "Open the account picker from Explorer and make a previously imported account the current user.",
+    "scenarioIds": [
+      "start-sidebar-account-switch",
+      "choose-imported-account"
+    ],
+    "children": []
+  },
+  "actors": {
+    "@app-user": {
+      "kind": "Actor",
+      "name": "App user",
+      "role": "App user"
+    }
+  },
+  "components": {
+    "switch-account-menu": {
+      "name": "Sidebar account menu",
+      "kind": "UI",
+      "path": "packages/shared-ui/components/user-sidebar-nav-footer.tsx"
+    },
+    "account-picker": {
+      "name": "Account picker",
+      "kind": "UI",
+      "path": "packages/user/Host/LoginPrompt/ui/src/connect-prompt.tsx"
+    },
+    "supervisor": {
+      "kind": "Runtime",
+      "name": "Supervisor",
+      "path": "packages/user/Supervisor/ui/src/supervisor.ts"
+    },
+    "login": {
+      "name": "Host login",
+      "kind": "Plugin",
+      "path": "packages/user/Host/plugin/login/src/lib.rs"
+    },
+    "login-prompt": {
+      "name": "Login prompt",
+      "kind": "Plugin",
+      "path": "packages/user/Host/LoginPrompt/plugin/src/interfaces/api.rs"
+    },
+    "host-prompt": {
+      "name": "Host prompt",
+      "kind": "Plugin",
+      "path": "packages/user/Host/plugin/prompt/src/lib.rs"
+    },
+    "session": {
+      "name": "Host authentication",
+      "kind": "Plugin",
+      "path": "packages/user/Host/plugin/auth/src/lib.rs"
+    },
+    "host-accounts": {
+      "name": "Host accounts",
+      "kind": "Plugin",
+      "path": "packages/user/Host/plugin/accounts/src/lib.rs"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "start-sidebar-account-switch",
+      "name": "Start an account switch in Explorer",
+      "description": "A signed-in user requests another account. Explorer is the top-level caller and the current session is still valid. Host login requests a connect prompt without selecting a replacement.",
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        },
+        "note": "Explorer mounts Layout at / in router.tsx. Its AppSidebar renders UserSidebarNavFooter. With a current user, the Switch account menu item invokes onLogin."
+      },
+      "phases": [
+        {
+          "name": "Request a switch",
+          "start": 1
+        },
+        {
+          "name": "Check the caller and open the picker",
+          "start": 5
+        }
+      ],
+      "interactions": [
+        {
+          "sender": "@app-user",
+          "receiver": "switch-account-menu",
+          "kind": "interaction",
+          "action": "Choose Switch account",
+          "data": "Explorer sidebar",
+          "source": "switch-account-menu",
+          "anchor": "<DropdownMenuItem onClick={onLogin}>"
+        },
+        {
+          "sender": "switch-account-menu",
+          "receiver": "switch-account-menu",
+          "kind": "call",
+          "action": "Invoke the shared login mutation",
+          "data": "Auto-redirect to the current path, query and hash",
+          "source": "switch-account-menu",
+          "anchor": "await login({"
+        },
+        {
+          "sender": "switch-account-menu",
+          "receiver": "supervisor",
+          "kind": "call",
+          "action": "Request host:login/api.connectAccount",
+          "data": "No arguments, redirect settings passed separately",
+          "source": "switch-account-menu",
+          "anchor": "await supervisor.functionCall(",
+          "sourcePath": "packages/shared-ui/hooks/use-connect-account.ts"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "login",
+          "kind": "call",
+          "action": "Dispatch to host:login",
+          "data": "api.connectAccount()",
+          "source": "supervisor",
+          "anchor": "ret = p.call(intf, method, params);"
+        },
+        {
+          "sender": "login",
+          "receiver": "login",
+          "kind": "call",
+          "action": "Require the top-level caller",
+          "data": "Explorer is the active app",
+          "source": "login",
+          "anchor": "let app = get_assert_top_level_app(\"connect_account\", &[])?;"
+        },
+        {
+          "sender": "login",
+          "receiver": "host-accounts",
+          "kind": "call",
+          "action": "Look up the current user",
+          "data": "Explorer",
+          "source": "login",
+          "anchor": "if let Some(user) = HostAccounts::get_current_user(app) {",
+          "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "kind": "call",
+          "action": "Check for an unexpired query token",
+          "data": "Keep the current user on a cache hit",
+          "source": "login",
+          "anchor": "if HostAuth::get_active_query_token(app, &user).is_none() {",
+          "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "host-prompt",
+          "kind": "handoff",
+          "action": "Request the account picker",
+          "data": "connect, no packed context",
+          "source": "login",
+          "anchor": "Prompt::prompt(\"connect\", None);"
+        }
+      ]
+    },
+    {
+      "id": "choose-imported-account",
+      "name": "Switch Explorer to an imported account",
+      "description": "The user selects a different imported account with a valid cached Explorer token and no active invite. Host login starts the session, sets the current user and connects the account to Explorer.",
+      "entry": {
+        "kind": "interface",
+        "access": {
+          "app-user": "verified"
+        },
+        "note": "The Supervisor prompt frame builds /plugin/web/prompt/connect. The Host router renders ConnectPrompt with isPrompt enabled there. With a nonempty getAllAccounts result, each account button invokes onLogin. The standalone view exits handleLogin early."
+      },
+      "phases": [
+        {
+          "name": "Select an account",
+          "start": 1
+        },
+        {
+          "name": "Verify the import and identify the app",
+          "start": 6
+        },
+        {
+          "name": "Start the selected session",
+          "start": 9
+        }
+      ],
+      "interactions": [
+        {
+          "sender": "@app-user",
+          "receiver": "account-picker",
+          "kind": "interaction",
+          "action": "Choose a listed account",
+          "data": "Imported account name",
+          "source": "account-picker",
+          "anchor": "onLogin={() => handleLogin(name)}"
+        },
+        {
+          "sender": "account-picker",
+          "receiver": "account-picker",
+          "kind": "call",
+          "action": "Run the picker mutation in prompt mode",
+          "data": "Selected name",
+          "source": "account-picker",
+          "anchor": "await connectAccountMutation.mutateAsync(accountName);"
+        },
+        {
+          "sender": "account-picker",
+          "receiver": "account-picker",
+          "kind": "call",
+          "action": "Build the Login prompt call",
+          "data": "api.connectAccount([accountName])",
+          "source": "account-picker",
+          "anchor": "callLoginPrompt<void>(\"api\", \"connectAccount\", [accountName])",
+          "sourcePath": "packages/user/Host/LoginPrompt/ui/src/hooks/use-connect-account.ts"
+        },
+        {
+          "sender": "account-picker",
+          "receiver": "supervisor",
+          "kind": "call",
+          "action": "Send to host:login-prompt",
+          "data": "API method and one account argument",
+          "source": "account-picker",
+          "anchor": "return supervisor.functionCall({",
+          "sourcePath": "packages/user/Host/LoginPrompt/ui/src/lib/login-prompt.ts"
+        },
+        {
+          "sender": "supervisor",
+          "receiver": "login-prompt",
+          "kind": "call",
+          "action": "Dispatch to host:login-prompt",
+          "data": "api.connectAccount(account)",
+          "source": "supervisor",
+          "anchor": "ret = p.call(intf, method, params);"
+        },
+        {
+          "sender": "login-prompt",
+          "receiver": "login",
+          "kind": "call",
+          "action": "Require a previously imported account",
+          "data": "After the same-service check, test membership in the host account list",
+          "source": "login-prompt",
+          "anchor": "assert!(HostLoginAdmin::get_connected_accounts(HOST_APP).contains(&account));"
+        },
+        {
+          "sender": "login-prompt",
+          "receiver": "login-prompt",
+          "kind": "call",
+          "action": "Resolve the active app",
+          "data": "Explorer",
+          "source": "login-prompt",
+          "anchor": "let app = Client::get_active_app();"
+        },
+        {
+          "sender": "login-prompt",
+          "receiver": "login",
+          "kind": "call",
+          "action": "Invoke host:login/admin.loginToApp",
+          "data": "Selected account and Explorer",
+          "source": "login-prompt",
+          "anchor": "HostLoginAdmin::login_to_app(&account, &app)?;"
+        },
+        {
+          "sender": "login",
+          "receiver": "login",
+          "kind": "call",
+          "action": "Authorize the Host caller",
+          "data": "Host-only login-to-app operation",
+          "source": "login",
+          "anchor": "check_caller(&[HOST_APP], \"login-to-app@host:login/admin\");"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "kind": "call",
+          "action": "Reuse an active query token",
+          "data": "Explorer and selected account",
+          "source": "login",
+          "anchor": "let token = HostAuth::get_active_query_token(app, user)",
+          "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "session",
+          "kind": "call",
+          "action": "Set the session",
+          "data": "Selected user, Explorer and token",
+          "source": "login",
+          "anchor": "HostAuth::set_session(user, app, token);",
+          "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "host-accounts",
+          "kind": "call",
+          "action": "Set the current user",
+          "data": "Selected account for Explorer",
+          "source": "login",
+          "anchor": "HostAccounts::set_current_user(user, app);",
+          "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+        },
+        {
+          "sender": "login",
+          "receiver": "host-accounts",
+          "kind": "call",
+          "action": "Connect the account",
+          "data": "Selected account and Explorer",
+          "source": "login",
+          "anchor": "HostAccounts::connect(user, app);",
+          "sourcePath": "packages/user/Host/plugin/login/src/session.rs"
+        }
+      ]
+    }
+  ]
+}

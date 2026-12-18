@@ -1,0 +1,3327 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Psibase Atlas
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #19223a;
+      font:
+        14px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+      --v: #604ae1;
+      --border: #e1e4ed;
+      --mut: #68738a;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    a,
+    button {
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+    }
+    a {
+      color: var(--v);
+    }
+    button:hover,
+    a:hover {
+      filter: brightness(0.91);
+    }
+    svg {
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+      line-height: 1.26;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.35px;
+    }
+    p {
+      color: var(--mut);
+      margin: 6px 0 0;
+    }
+    small {
+      color: var(--mut);
+      font-size: 12px;
+    }
+    code,
+    .mono {
+      font:
+        12px/1.5 ui-monospace,
+        Consolas,
+        monospace;
+      overflow-wrap: anywhere;
+    }
+    .row,
+    .btn,
+    nav button,
+    .tab,
+    .bar,
+    .pill,
+    .tag,
+    header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    .btn,
+    input,
+    select {
+      background: white;
+      border: 1px solid #dce0ea;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline-color: var(--v);
+    }
+    .btn:hover,
+    .list:hover {
+      background: #f7f7fd;
+      filter: none;
+    }
+    .label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+    .btn {
+      font-weight: 550;
+      justify-content: center;
+    }
+    .fill {
+      flex: 1;
+      min-width: 0;
+    }
+    .full {
+      width: 100%;
+    }
+    aside {
+      width: 242px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      background: #14192b;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      z-index: 6;
+      padding: 0 14px;
+      overflow: auto;
+    }
+    .logo {
+      height: 78px;
+      padding: 0 10px;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.6px;
+    }
+    .logo span {
+      color: #ada5ff;
+    }
+    .search {
+      justify-content: space-between;
+      border: 1px solid #383e51;
+      border-radius: 8px;
+      background: #202639;
+      color: #b5bbce;
+      padding: 9px 12px;
+      margin: 6px 3px 2px;
+      font-size: 13px;
+    }
+    kbd {
+      font: 12px monospace;
+      border: 1px solid #464c60;
+      border-radius: 4px;
+      padding: 0 5px;
+    }
+    aside .label {
+      display: block;
+      color: #8c96b1;
+      margin: 31px 12px 12px;
+    }
+    nav button {
+      width: 100%;
+      color: #c6ccde;
+      border-radius: 8px;
+      font-size: 13.5px;
+      gap: 12px;
+      padding: 12px 13px;
+      margin-bottom: 4px;
+    }
+    nav button:hover,
+    .search:hover {
+      background: #292f45;
+      filter: none;
+    }
+    nav button.on {
+      background: #373359;
+      color: #f5f3ff;
+      font-weight: 600;
+    }
+    nav button.on svg {
+      color: #b7a9ff;
+    }
+    nav button.on:after {
+      content: "";
+      margin-left: auto;
+      background: #a99aff;
+      width: 6px;
+      height: 6px;
+      border-radius: 5px;
+    }
+    .bottom {
+      margin: auto 5px 0;
+      border-top: 1px solid #30364a;
+      padding: 21px 7px;
+      color: #c5cee3;
+      font-size: 13px;
+    }
+    .bottom small {
+      color: #99a5bf;
+      display: block;
+      margin: 6px 0 0 26px;
+    }
+    main {
+      margin-left: 242px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      height: 61px;
+      padding: 0 32px;
+      color: var(--mut);
+      font-size: 13px;
+    }
+    header strong {
+      color: #343e55;
+    }
+    header a {
+      color: inherit;
+    }
+    .pill {
+      background: #f5f6fa;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .intro {
+      padding: 27px 32px 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 26px;
+      margin-top: 16px;
+      overflow: auto;
+    }
+    .tab {
+      font-size: 13.5px;
+      color: #616c82;
+      padding: 13px 1px;
+      font-weight: 550;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+    }
+    .tab.active {
+      color: var(--v);
+      border-color: var(--v);
+    }
+    .tab:hover {
+      color: var(--v);
+    }
+    #content {
+      border-top: 1px solid var(--border);
+      background: #f8f9fc;
+      min-height: calc(100dvh - 226px);
+    }
+    .canvas {
+      position: relative;
+      overflow: hidden;
+      height: calc(100dvh - 236px);
+      min-height: 485px;
+      background:
+        radial-gradient(#dfe2ee 0.84px, transparent 1px) 0 0/17px 17px,
+        #fafbfe;
+      touch-action: none;
+      cursor: grab;
+    }
+    .canvas:active {
+      cursor: grabbing;
+    }
+    .world {
+      position: absolute;
+      transform-origin: 0 0;
+    }
+    .world > svg {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+    }
+    .node,
+    .cluster {
+      position: absolute;
+      background: white;
+      border: 1px solid #dadfeb;
+      box-shadow:
+        0 3px 8px #1d29500a,
+        0 1px 2px #1d295009;
+      border-radius: 14px;
+    }
+    .node {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .node:hover,
+    .cluster button:hover {
+      border-color: #8675f6;
+      background: #faf9ff;
+      filter: none;
+    }
+    .node b {
+      display: block;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+    .node small {
+      display: block;
+      margin-top: 4px;
+    }
+    .root,
+    .root:hover {
+      background: linear-gradient(120deg, #6853e8, #513ac9);
+      border: 1px solid #503bc7;
+      color: white;
+      box-shadow: 0 6px 17px #4e3eca26;
+    }
+    .root b {
+      font-size: 17px;
+    }
+    .root small {
+      color: #e1dcff;
+    }
+    .root .badge {
+      color: white;
+      background: #ffffff21;
+    }
+    .cluster {
+      padding: 5px 10px;
+    }
+    .cluster button {
+      height: 37px;
+      width: 100%;
+      font-size: 13px;
+      font-weight: 550;
+      gap: 9px;
+      border-radius: 5px;
+      padding: 0 4px;
+    }
+    .cluster small {
+      font-weight: 400;
+      margin-left: auto;
+    }
+    .badge {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      background: #f0edff;
+      color: var(--v);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .badge.tiny {
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+    }
+    .Service,
+    .Table {
+      background: #e3f6ef;
+      color: #0b886c;
+    }
+
+    .Runtime,
+    .Test {
+      background: #fff1d7;
+      color: #b27112;
+    }
+    .UI,
+    .flow {
+      background: #e8f1ff;
+      color: #3871d8;
+    }
+    .col {
+      position: absolute;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+    }
+    .tools,
+    .hint {
+      position: absolute;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #69748a;
+    }
+    .tools {
+      left: 26px;
+      gap: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: 0 2px 6px #1524470a;
+    }
+    .tools button {
+      padding: 9px 11px;
+    }
+    .tools button:hover {
+      background: #f1f1fb;
+    }
+    .hint {
+      right: 25px;
+    }
+    .sep {
+      height: 18px;
+      border-left: 1px solid var(--border);
+    }
+    .pad {
+      padding: 24px 32px;
+    }
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 0 0 16px;
+    }
+    .list {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding: 13px;
+      border-bottom: 1px solid #ecedf4;
+    }
+    .list:last-child {
+      border-bottom: 0;
+    }
+    .bar {
+      margin: 0 0 18px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      background: #f0eeff;
+      color: #5a46c7;
+      font-size: 12px;
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-flex;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+      gap: 16px;
+    }
+    .stack > * + * {
+      margin-top: 12px;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    .muted {
+      color: var(--mut);
+    }
+    .link {
+      color: var(--v);
+      font-weight: 600;
+    }
+    .primary {
+      background: var(--v);
+      color: white;
+      border: none;
+    }
+    .primary:hover {
+      background: #5342cc;
+    }
+    .path {
+      overflow-wrap: anywhere;
+    }
+    .seq {
+      display: block;
+      margin: auto;
+    }
+    .seq g {
+      cursor: pointer;
+    }
+    .seq g:hover text {
+      fill: var(--v);
+    }
+    .seq g:hover rect {
+      fill: #efedff;
+    }
+    .step {
+      padding: 11px 0;
+      display: grid;
+      grid-template-columns: 30px 1fr 1.3fr 1fr;
+      align-items: center;
+      gap: 7px;
+      border-bottom: 1px solid #eff0f6;
+    }
+    .step:hover {
+      background: #faf9ff;
+    }
+    .step small {
+      display: block;
+    }
+    .no {
+      background: #eeebff;
+      color: var(--v);
+      font-size: 12px;
+      border-radius: 100%;
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+    }
+    .menu {
+      display: none;
+    }
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: inherit;
+      box-shadow: 0 25px 80px #121a3733;
+      width: min(570px, 94vw);
+      max-height: 86vh;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #1116345e;
+    }
+    dialog .bar {
+      position: sticky;
+      top: -24px;
+      background: white;
+      padding: 12px 0;
+      z-index: 3;
+    }
+    dialog .bar button {
+      margin-left: auto;
+    }
+    .snippet {
+      background: #1c2337;
+      padding: 14px;
+      border-radius: 8px;
+      display: block;
+      margin: 12px 0;
+      color: #e1e4fa;
+      white-space: pre-wrap;
+    }
+    .warn {
+      color: #9a520c;
+      background: #fff3dd;
+      padding: 8px;
+    }
+    .center {
+      text-align: center;
+    }
+    .mt {
+      margin-top: 16px;
+    }
+    .branch {
+      border-left: 2px solid #dcd7ff;
+      margin: 13px 0 0 13px;
+      padding-left: 16px;
+    }
+    .group {
+      border-radius: 10px;
+      padding: 12px;
+      background: #f7f8fc;
+      margin: 12px 0;
+    }
+    .group .list {
+      background: white;
+      margin: 5px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    @media (max-width: 950px) {
+      aside {
+        display: none;
+      }
+      aside.open {
+        display: flex;
+        box-shadow: 0 0 0 100vw #14192b66;
+      }
+      main {
+        margin: 0;
+      }
+      .menu {
+        display: block;
+      }
+      .intro,
+      .pad,
+      header {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .hint {
+        display: none;
+      }
+      .tabs {
+        gap: 18px;
+      }
+    }
+    @media (max-width: 630px) {
+      .hide {
+        display: none;
+      }
+      .intro {
+        padding-top: 20px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .canvas {
+        height: calc(100dvh - 244px);
+        min-height: 480px;
+      }
+      .step {
+        font-size: 12px;
+      }
+      .btn {
+        padding: 8px;
+      }
+      .card {
+        padding: 13px;
+      }
+      .bar {
+        gap: 7px;
+      }
+      .tools {
+        left: 12px;
+      }
+      .pill {
+        padding: 4px;
+      }
+      .tabs {
+        margin-top: 9px;
+      }
+    }
+    .taxonomy {
+      background:
+        radial-gradient(#e1e5f1 0.75px, transparent 1px) 0 0/16px 16px,
+        #fafbfe;
+      min-height: calc(100vh - 217px);
+    }
+    .forest {
+      display: grid;
+      gap: 14px;
+    }
+    .tree {
+      --ink: #5845c9;
+      --pale: #f1eeff;
+      --wire: #ccc4fa;
+    }
+    .color1 {
+      --ink: #146f64;
+      --pale: #e9f8f4;
+      --wire: #aadfd4;
+    }
+    .color2 {
+      --ink: #2c65b0;
+      --pale: #edf5ff;
+      --wire: #bbd4f5;
+    }
+    .branch {
+      display: flex;
+      align-items: center;
+      position: relative;
+      border: 1px solid var(--wire);
+      border-radius: 11px;
+      background: var(--pale);
+      color: var(--ink);
+      padding-right: 12px;
+    }
+    .branchLabel {
+      display: flex;
+      gap: 13px;
+      flex: 1;
+      min-width: 0;
+      align-items: center;
+      color: inherit;
+      padding: 15px 16px;
+      border-radius: 10px;
+      text-align: left;
+    }
+    .branchText {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .branchText strong {
+      font-size: 15px;
+    }
+    .trunk strong {
+      font-size: 16px;
+    }
+    .branchText small {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #55617a;
+    }
+    .disclose,
+    .count,
+    .diagramLink {
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .disclose {
+      width: 26px;
+      height: 26px;
+      background: #ffffffb5;
+    }
+    .count {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 650;
+      background: #ffffffa8;
+      min-width: 24px;
+      height: 24px;
+    }
+    [aria-expanded="true"] .disclose {
+      transform: rotate(90deg);
+    }
+    .diagramLink {
+      width: 34px;
+      height: 34px;
+      color: var(--ink);
+      border: 1px solid var(--wire);
+      background: white;
+    }
+    .diagramLink:hover,
+    .branchLabel:hover .disclose {
+      background: var(--ink);
+      color: white;
+    }
+    .branch.current,
+    .branch:has(button.branchLabel:hover) {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px var(--pale);
+    }
+    .twigs {
+      margin-left: 28px;
+      padding-left: 24px;
+      border-left: 2px solid var(--wire);
+    }
+    .limb {
+      padding-top: 12px;
+      position: relative;
+    }
+    .leaf {
+      background: white;
+      border-color: #dce1eb;
+      color: #202841;
+    }
+    .leaf .branchLabel {
+      padding: 12px 15px;
+    }
+    .leaf .disclose,
+    .leaf .count {
+      background: var(--pale);
+      color: var(--ink);
+    }
+    .leaf:before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      width: 25px;
+      top: 34px;
+      border-top: 2px solid var(--wire);
+    }
+    .limb:last-child:before {
+      content: "";
+      position: absolute;
+      top: 49px;
+      bottom: 0;
+      left: -26px;
+      width: 2px;
+      background: #fafbfe;
+    }
+    .taxonomy button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    @media (max-width: 680px) {
+      .twigs {
+        margin-left: 9px;
+        padding-left: 10px;
+      }
+      .leaf:before {
+        left: -12px;
+        width: 11px;
+      }
+      .limb:last-child:before {
+        left: -12px;
+      }
+      .branchLabel,
+      .leaf .branchLabel {
+        padding: 12px 9px;
+        gap: 6px;
+      }
+      .branch {
+        padding-right: 7px;
+      }
+      .count {
+        display: none;
+      }
+      .branchText small {
+        font-size: 12px;
+      }
+    }
+    .arch .bar {
+      margin-bottom: 12px;
+    }
+    .board {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .unit[role="button"] {
+      cursor: pointer;
+    }
+    .unit[role="button"]:hover rect {
+      stroke-width: 2.4;
+      stroke-opacity: 1;
+    }
+    .toggle span {
+      width: 31px;
+      height: 18px;
+      border-radius: 12px;
+      background: #cdd2de;
+      padding: 3px;
+    }
+    .toggle span:after {
+      content: "";
+      display: block;
+      background: white;
+      border-radius: 100%;
+      width: 12px;
+      height: 12px;
+    }
+    .toggle[aria-checked="true"] span {
+      background: var(--v);
+    }
+    .toggle[aria-checked="true"] span:after {
+      margin-left: 13px;
+    }
+    .player {
+      position: sticky;
+      top: 8px;
+      z-index: 4;
+      box-shadow: 0 2px 7px #20284111;
+      background: #f1efff;
+      border: 1px solid #dbd6fa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .player input {
+      width: 125px;
+      padding: 0;
+      accent-color: var(--v);
+    }
+    #now {
+      min-width: 210px;
+      font-size: 13px;
+    }
+    #now:hover b {
+      text-decoration: underline;
+    }
+    #play {
+      width: 79px;
+    }
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--mut);
+      flex-wrap: wrap;
+    }
+    .crumb button:hover {
+      color: var(--v);
+    }
+    @media (max-width: 650px) {
+      .player input {
+        width: 100%;
+      }
+      .taxonomy .bar {
+        align-items: stretch;
+      }
+      .forest {
+        gap: 20px;
+      }
+      .taxonomy .btn {
+        font-size: 12px;
+      }
+      .arch .btn {
+        font-size: 12px;
+      }
+      #now {
+        width: 100%;
+      }
+      .twigs {
+        margin-left: 9px;
+      }
+      .tree {
+        overflow: auto;
+        padding: 3px;
+      }
+      .arch .bar .fill {
+        display: none;
+      }
+    }
+    .roles {
+      padding: 5px;
+      background: #f2f3f9;
+      border-radius: 10px;
+      gap: 3px;
+      width: fit-content;
+      flex-wrap: wrap;
+      margin-bottom: 17px;
+    }
+    .roles .label {
+      margin: 0 10px;
+    }
+    .roles button {
+      font-size: 13px;
+      padding: 6px 13px;
+      font-weight: 550;
+      color: #56627b;
+      border-radius: 7px;
+    }
+    .roles [aria-pressed="true"] {
+      background: white;
+      box-shadow: 0 1px 4px #303c6028;
+      color: var(--v);
+    }
+    .lens {
+      background: #fff9ee;
+      border-block: 1px solid #f2deb4;
+      padding: 9px 32px;
+      font-size: 12px;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .mark {
+      font-size: 13px;
+      margin-right: 4px;
+    }
+    .m3 {
+      color: #008561;
+    }
+    .m4 {
+      color: #3266be;
+    }
+    .minus {
+      color: #b43550;
+    }
+    .tint3 {
+      border-color: #8bcdaf;
+      background: #eefbf6;
+    }
+    .tint4 {
+      border-color: #96b3e6;
+      background: #f1f6ff;
+    }
+    .delta {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .delta summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .delta summary small {
+      font-weight: 400;
+      display: inline-block;
+      margin-left: 14px;
+    }
+    .m1 {
+      color: #bb6901;
+    }
+    .m2 {
+      color: #c32a56;
+    }
+    .tint1 {
+      border-color: #ecb66d;
+      background: #fffbf4;
+    }
+    .tint2 {
+      border-color: #ec8ca3;
+      background: #fff6f8;
+    }
+    .impactRoles {
+      padding-top: 10px;
+      flex-wrap: wrap;
+    }
+    .impactRoles b {
+      min-width: 112px;
+    }
+    .ref {
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink, var(--v));
+      display: inline-block;
+      margin: 5px 4px;
+    }
+    button.ref:hover {
+      text-decoration: underline;
+    }
+    .wire {
+      cursor: pointer;
+    }
+    .board svg:has(.wire:hover) .wire:not(:hover) {
+      opacity: 0.18;
+    }
+    .wire:hover path:nth-of-type(2) {
+      stroke-width: 3.6;
+    }
+    @media (max-width: 680px) {
+      .roles .label {
+        display: none;
+      }
+      .roles button {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+      .lens {
+        padding: 8px 14px;
+        gap: 9px;
+      }
+      .bar {
+        flex-wrap: wrap;
+      }
+      .intro {
+        padding-top: 14px;
+      }
+    }
+    .motion {
+      pointer-events: none;
+    }
+    .unit.lit {
+      opacity: 1;
+    }
+    .unit.lit rect {
+      fill: #5842cd;
+      stroke: #3a2b97;
+      stroke-opacity: 1;
+    }
+    .unit.lit text {
+      fill: white;
+    }
+    #now small {
+      line-height: 1.5;
+    }
+    .branchLabel:focus-visible,
+    .diagramLink:focus-visible {
+      outline: 2px solid var(--v);
+    }
+    .segments {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 0 12px;
+      gap: 7px;
+    }
+    .segments button {
+      flex: 1 1 155px;
+      position: relative;
+      border: 1px solid #dce1ed;
+      border-radius: 9px;
+      background: #fff;
+      padding: 9px 14px;
+      line-height: 1.35;
+    }
+    .segments button:first-child {
+      flex: 0.55 1 100px;
+    }
+    .segments b,
+    .segments small {
+      display: block;
+      font-size: 13px;
+    }
+    .segments small {
+      margin-top: 2px;
+      font-size: 11.5px;
+    }
+    .segments button[aria-pressed="true"] {
+      border-color: #6954dd;
+      box-shadow: inset 0 0 0 0.5px #6954dd;
+      color: #4c36c1;
+      background: #eeebff;
+    }
+    .segments [aria-pressed="true"] small {
+      color: #6253b8;
+    }
+    .segments button.current {
+      border-color: #998add;
+    }
+    .segments button.current:after {
+      content: "";
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 7px;
+      height: 7px;
+      background: #6445e8;
+      border-radius: 100%;
+    }
+
+    .flowPaths {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .flowPaths button {
+      padding: 6px 11px;
+      color: #525e77;
+      font-size: 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: white;
+    }
+    .flowPaths button[aria-pressed="true"] {
+      background: #5640c5;
+      color: white;
+      border-color: #5640c5;
+    }
+    .flowPaths button[aria-pressed="true"] .mark {
+      color: white;
+    }
+    .player .btn:disabled,
+    .stepNav:disabled {
+      opacity: 0.38;
+      cursor: default;
+      filter: none;
+    }
+    .player #play:disabled {
+      color: #47526e;
+      background: #eef0f6;
+      opacity: 1;
+      border-color: #e3e6ee;
+    }
+    .branch[aria-current="true"] {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .branch[aria-current="true"] .branchLabel:focus {
+      outline: none;
+    }
+    .guide6 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+    .guide6 span {
+      white-space: nowrap;
+    }
+    .player {
+      background: #fff;
+      border-color: #dce1ed;
+      padding: 9px 10px;
+      gap: 7px;
+    }
+    .player .btn:not(#play) {
+      display: flex;
+      width: 33px;
+      height: 33px;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .player .reset6 {
+      font-size: 18px !important;
+    }
+    .player #now {
+      padding: 0 5px;
+    }
+    .player #now:disabled {
+      color: #4e5872;
+      cursor: default;
+      filter: none;
+    }
+    .player #now:disabled:hover b {
+      text-decoration: none;
+    }
+    .player input {
+      width: clamp(95px, 18vw, 280px);
+      cursor: pointer;
+    }
+    .guide6 {
+      display: block;
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    .guide6 kbd {
+      background: white;
+      border: 1px solid #d5dcea;
+      color: #4a5971;
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+    .wire.quiet {
+      opacity: 0.1;
+    }
+    .payload {
+      pointer-events: none;
+    }
+    .arch .board svg:has(.wire:hover) .wire.quiet:not(:hover) {
+      opacity: 0.08;
+    }
+    @media (max-width: 850px) {
+      .player input {
+        width: 125px;
+      }
+      .player #now {
+        min-width: 120px;
+      }
+      .segments button,
+      .segments button:first-child {
+        flex: 1 1 40%;
+      }
+    }
+    @media (max-width: 620px) {
+      .player #now {
+        flex: 1 1 100%;
+        order: 5;
+        padding: 3px 0 0;
+      }
+      .player input {
+        flex: 1;
+        min-width: 40px;
+        width: 60px;
+      }
+      .player {
+        padding: 8px;
+        gap: 5px;
+      }
+      .segments button {
+        padding: 8px;
+      }
+      .segments b {
+        font-size: 12px;
+      }
+      .player .btn:not(#play) {
+        width: 28px;
+      }
+    }
+    .summary6 h2 {
+      margin: 14px 0 8px;
+      line-height: 1.32;
+    }
+    .summary6 ul {
+      color: #455270;
+      padding-left: 20px;
+      margin: 10px 0 20px;
+      line-height: 1.8;
+    }
+    .summary6 > small {
+      display: block;
+      margin-top: 14px;
+    }
+    .fold6 > summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 15px;
+    }
+    .newflow {
+      color: #067454;
+    }
+    .reviewflow {
+      border-top: 1px solid #eef0f7;
+      border-bottom: 0;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .reviewflow:first-of-type {
+      margin-top: 12px;
+    }
+    .reviewflow:hover {
+      background: #f6f7fb;
+    }
+    .diffTools {
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .diffTools .link {
+      font-size: 13px;
+    }
+    .fold6 .diffTools {
+      margin: 14px 0 8px;
+    }
+    .rawpatch {
+      background: #fafbfe;
+      color: #34405b;
+      border: 1px solid #dddfea;
+      border-radius: 8px;
+      max-height: 60vh;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font:
+        12.5px/1.65 ui-monospace,
+        monospace;
+      padding: 12px 0;
+      margin: 12px 0 0;
+    }
+    .rawpatch span {
+      display: inline-block;
+      vertical-align: top;
+      width: 100%;
+      padding: 2px 12px;
+    }
+    .rawpatch .plusline {
+      background: #ddf8e8;
+      color: #075938;
+    }
+    .rawpatch .minusline {
+      background: #ffe3e7;
+      color: #92233c;
+    }
+    .rawpatch .file {
+      font-weight: bold;
+      color: #263657;
+    }
+    .rawpatch .hunk {
+      background: #e4edff;
+      color: #365391;
+    }
+    dialog:has(.rawpatch) {
+      width: min(1080px, 96vw);
+    }
+    .revbar {
+      background: #f3f1ff;
+      border-block: 1px solid #e4ddfc;
+      padding: 11px 30px;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .revbar label {
+      gap: 5px;
+      cursor: pointer;
+    }
+    .revbar input {
+      margin: 0;
+      accent-color: var(--v);
+    }
+    .revbuttons {
+      padding: 3px;
+      background: #e1def3;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .revbuttons button {
+      border-radius: 6px;
+      text-align: center;
+      padding: 6px 10px;
+    }
+    .revbuttons [aria-pressed="true"] {
+      background: white;
+      box-shadow: 0 1px 4px #352d7020;
+      color: #4e3cb4;
+      font-weight: 650;
+    }
+    .revbuttons button span {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .tint5 {
+      border-color: #f5a9bb;
+      background: #fff0f3;
+    }
+    .m5 {
+      color: #c92f53;
+    }
+    @media (max-width: 700px) {
+      .revbar {
+        padding: 10px 16px;
+        gap: 9px;
+      }
+      .revbar .fill {
+        display: none;
+      }
+      .revbuttons button span {
+        display: none;
+      }
+      .summary6 li {
+        line-height: 1.5;
+        margin: 8px 0;
+      }
+      .diffTools {
+        gap: 8px;
+      }
+      .reviewflow {
+        padding: 12px 2px;
+      }
+    }
+    .changeNote {
+      font-size: 13px;
+      margin: 0 0 14px;
+      color: #46516a;
+    }
+    .rawpatch span {
+      display: inline;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      padding: 2px 6px;
+    }
+    .rawpatch {
+      padding: 10px;
+    }
+
+    .impactTitle,
+    .prpick,
+    .scenarioHead {
+      flex-wrap: wrap;
+    }
+    .prpick {
+      gap: 6px;
+    }
+    .prpick button {
+      font-size: 12px;
+    }
+    .impactTitle {
+      gap: 14px;
+    }
+    .impactScope {
+      padding: 16px 32px 0;
+    }
+    .impactScope .crumb {
+      margin-bottom: 6px;
+    }
+    .scenarioHead {
+      gap: 10px 16px;
+      margin-bottom: 14px;
+    }
+    .scenarioHead .flowPaths {
+      margin: 0;
+      flex: 1 1 450px;
+    }
+    .sequenceButton {
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .phaseRow {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .phaseRow .segments {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+    }
+    .caption {
+      color: #697184;
+      width: 72px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    dialog:has(.seqView) {
+      width: min(1420px, 96vw);
+      max-height: 94vh;
+    }
+    .seqScroll {
+      max-height: 65vh;
+      overflow: auto;
+      margin-top: 15px;
+    }
+    .seq [role="button"] {
+      cursor: pointer;
+    }
+    .seq [role="button"]:hover rect {
+      stroke: #6851cf;
+    }
+    .summary6 {
+      margin-top: 0;
+    }
+    .scenarioHead:has(> .sequenceButton:only-child) {
+      margin: 0 0 -38px;
+      justify-content: flex-end;
+    }
+    .scenarioHead:has(> .sequenceButton:only-child) + .phaseRow {
+      padding-right: 160px;
+      min-height: 40px;
+    }
+    .scenarioHead:has(> .sequenceButton:only-child) + .changeNote {
+      margin-right: 166px;
+      min-height: 38px;
+    }
+    @media (max-width: 880px) {
+      .phaseRow {
+        display: block;
+      }
+      .caption {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .scenarioHead:has(> .sequenceButton:only-child) {
+        margin: 0 0 8px;
+      }
+      .scenarioHead:has(> .sequenceButton:only-child) + .phaseRow {
+        padding: 0;
+      }
+      .scenarioHead:has(> .sequenceButton:only-child) + .changeNote {
+        margin-right: 0;
+      }
+      .impactScope {
+        padding: 14px 16px 0;
+      }
+    }
+    @media (max-width: 560px) {
+      header .pill {
+        display: none;
+      }
+      header {
+        gap: 6px;
+      }
+      header .btn {
+        padding: 7px;
+      }
+    }
+
+    .availability {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      vertical-align: middle;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #fff2d1;
+      color: #84520a;
+      margin: 2px 0 2px 6px;
+    }
+    .accessNote {
+      padding: 10px 13px;
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #fff8e7;
+      border: 1px solid #f4dfb4;
+      color: #784918;
+      border-radius: 8px;
+    }
+    .scenarioCompare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 0 0 15px;
+    }
+    .scenarioCompare button {
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.45;
+      background: white;
+      color: #46516a;
+    }
+    .scenarioCompare button[aria-pressed="true"] {
+      border-color: #aa9be7;
+      background: #f2efff;
+      color: #312962;
+    }
+    .scenarioCompare b {
+      font-size: 12px;
+      color: #626e85;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .scenarioCompare [aria-pressed="true"] b {
+      color: #5841c5;
+    }
+    .scenarioCompare strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+    .scenarioCompare .absent {
+      background: transparent;
+    }
+    .scenarioCompare .renamed {
+      grid-column: 1/-1;
+      font-size: 13px;
+    }
+    .scenarioHead:has(> .sequenceButton:only-child) {
+      margin: 0 0 10px;
+    }
+    .scenarioHead:has(> .sequenceButton:only-child) + .phaseRow {
+      padding: 0;
+    }
+    .scenarioHead .single {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .player #now {
+      min-width: 78px;
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .player #playhead {
+      flex: 1;
+      min-width: 48px;
+    }
+    @media (max-width: 700px) {
+      .scenarioCompare {
+        grid-template-columns: 1fr;
+      }
+      .player #now {
+        order: 0;
+        min-width: 63px;
+      }
+    }
+  </style>
+  <aside id="sidebar"></aside>
+  <main>
+    <header id="head"></header>
+    <div id="intro" class="intro"></div>
+    <div id="content"></div>
+  </main>
+  <dialog id="modal"></dialog>
+  <script>
+    const original = __MODEL__;
+    let D = original,
+      C = D.components,
+      $ = (id) => document.getElementById(id);
+    const paths = {
+      recovery: "M12 2 3 6v6q1 7 9 10 8-3 9-10V6ZM8 12l3 3 5-6",
+      sessions: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M17 10l2 2 4-5",
+      transfers: "M2 7h19l-5-5M22 17H3l5 5",
+      search: "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6",
+      repo: "M5 18V4q0-2 2-2h13v20H7a2 2 0 1 1 0-5h13M9 6h6",
+      map: "M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM5 16v-4h14v4M12 8v4",
+      architecture: "M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5",
+      sequence: "M4 2v20M20 2v20M4 7h11l-3-3m3 3-3 3M20 17H9l3 3m-3-3 3-3",
+      data: "M3 3h6v6H3zM15 15h6v6h-6zM9 6h9v6m-3-3 3 3 3-3M15 18H6v-6m-3 3 3-3 3 3",
+      source: "M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18",
+      impact:
+        "M6 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6M6 8v8m0 6a3 3 0 1 0 0-6 3 3 0 1 0 0 6M18 16V8q0-3-3-3h-3l3-3m-3 3 3 3M18 22a3 3 0 1 0 0-6 3 3 0 1 0 0 6",
+      Plugin: "M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6Z",
+      Service: "M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1M7 17.5h1",
+      cube: "M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10",
+      partner: "M15 21v-2q0-4-5-4H7q-5 0-5 4v2M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M19 7v6m-3-3h6",
+      temporary: "M16 14a6 6 0 1 0-6-6L2 16v6h5v-3h3v-3l3-3M17 7h.1",
+      rotate: "M20 9a8 8 0 0 0-14-3L3 9m0-6v6h6m-5 6a8 8 0 0 0 14 3l3-3m0 6v-6h-6",
+      more: "M9 5l7 7-7 7",
+      close: "M5 5l14 14M5 19 19 5",
+      plus: "M4 12h16M12 4v16",
+      minus: "M4 12h16",
+      fit: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+      menu: "M3 6h18M3 12h18M3 18h18",
+      open: "M14 3h7v7M21 3 10 14M10 5H4v15h15v-6",
+      info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5",
+      commit: "M1 12h6m10 0h6M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
+    };
+    const icon = (k, n = 17) =>
+      `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k] || paths.cube}"/></svg>`;
+    const badge = (k, cl = "", tiny = false) =>
+        `<span class="badge ${cl} ${tiny ? "tiny" : ""}">${icon(k, tiny ? 15 : 20)}</span>`,
+      esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      uniq = (a) => [...new Set(a)];
+    const git = "https://github.com/gofractally/psibase",
+      url = (p) => git + "/blob/" + D.sha + "/" + p.split("/").map(encodeURIComponent).join("/"),
+      ext = (href, label) =>
+        `<a target="_blank" rel="noopener" href="${esc(href)}">${label} ${icon("open", 13)}</a>`;
+    const tabs = {
+        map: "Capability map",
+        architecture: "Architecture",
+      },
+      special = { impact: "Change impact", diff: "Raw model diff" };
+    let cap,
+      scope,
+      view,
+      flows,
+      ids,
+      steps,
+      active,
+      pr = 0;
+    const byid = (id) => D.caps.find((c) => c.id === id),
+      flowid = (id) => D.caps.flatMap((c) => c.scenarios).find((f) => f.id === id);
+    const participants = (f) => uniq(f.interactions.flatMap((s) => [s.sender, s.receiver])).filter((i) => C[i]);
+    const labelOf = (i) => (i === "@Role" ? persona.name : C[i]?.name || D.actors[i]?.name || i.slice(1)),
+      kind = (i) => C[i]?.kind || D.actors[i]?.kind || "External";
+    function go(c, f = "", v = "map", role = persona.id) {
+      modal.close();
+      sidebar.classList.remove("open");
+      if (byid(c) && !D.personas.some((r) => r.id === role && r.roots.includes(c)))
+        role = D.personas.find((r) => r.roots.includes(c)).id;
+      if (v === "impact") return impactHome(pr);
+
+      const chosen = flowid(f)
+        ? f
+        : f && findCap(f) && !walk(findCap(f)).some((n) => n.scenarioIds.includes(chosenFlow))
+          ? ""
+          : chosenFlow;
+      if (review) return navigate(reviewRoute(v, c, f, role, side, marked, chosen));
+      if (lens)
+        return navigate(
+          ["impact", original.examples[pr]?.pr || pr, v, role, c, f, "matches", "", chosen || ""].join("/"),
+        );
+      navigate([c, f, v, role].join("/"));
+    }
+    function navigate(route) {
+      modal.close();
+      sidebar.classList.remove("open");
+      if (location.hash === "#" + route) render();
+      else location.hash = route;
+    }
+    function reviewRoute(v, c, f, role, version, highlights, chosen) {
+      return [
+        "impact",
+        original.examples[pr].pr,
+        v,
+        role,
+        c,
+        f,
+        version,
+        highlights ? "marked" : "plain",
+        chosen || "",
+      ].join("/");
+    }
+    let lastRole = original.personas[0].id;
+    function capabilities() {
+      expanded.clear();
+      lens = null;
+      filtered = false;
+      chosenFlow = undefined;
+      navigate("all//map/" + lastRole);
+    }
+    function selectors() {
+      return `<div class="prpick row">${original.examples.map((e, i) => `<button class="btn ${pr === i ? "primary" : ""}" onclick="impactHome(${i})">#${e.pr} · ${esc(e.title)}</button>`).join("")}<button class="btn ${pr === -1 ? "primary" : ""}" onclick="impactHome(-1)">Paste file paths</button>${original.comparison ? `<button class="btn ${pr === -2 ? "primary" : ""}" onclick="impactHome(-2)">Atlas revisions</button>` : ""}</div>`;
+    }
+    function impactHeader() {
+      const r = original.examples[pr],
+        scoped = review || (special[view] && r);
+      const tab = (label, id, handler) =>
+        `<button class="tab ${view === id ? "active" : ""}" onclick="${handler}">${label}</button>`;
+      const open = (id) =>
+        review
+          ? `go('${cap.id}','${scope?.id || ""}','${id}')`
+          : scoped
+            ? `openReview('${id}')`
+            : `go('${cap.id}','${scope?.id || ""}','${id}')`;
+      return `<div class="row spread impactTitle"><h1>Change impact</h1>${selectors()}</div>${scoped || lens ? `<div class="tabs">${tab("Summary", "impact", "impactHome(pr)")}${tab(icon("map") + " Capability map", "map", open("map"))}${tab(icon("architecture") + " Architecture", "architecture", open("architecture"))}${scoped ? tab("Raw model diff", "diff", "impactHome(pr,'diff')") : ""}</div>` : "<br>"}`;
+    }
+    function crumbs() {
+      return cap === allCaps
+        ? ""
+        : `<div class="crumb">${lineage(allCaps, active.id)
+            .slice(0, -1)
+            .map((k) => `<button onclick="returnToMap('${k.id}')">${esc(k.name)}</button> ${icon("more", 12)}`)
+            .join("")}</div>`;
+    }
+    function pop(title, body) {
+      modal.innerHTML = `<div class="bar"><h2>${esc(title)}</h2><button aria-label="Close" onclick="modal.close()">${icon("close", 21)}</button></div>${body}`;
+      modal.showModal();
+      modal.scrollTop = 0;
+    }
+    function render() {
+      if (modal.open) modal.close();
+      const route = location.hash.slice(1).split("/");
+      let [id, sub, v, role, num, version, highlight, scenario] = route;
+      const workspace = route[0] === "impact";
+      if (workspace) {
+        [, num, v, role, id, sub, version, highlight, scenario] = route;
+        if (!v || v === "summary") v = "impact";
+      }
+      if (v === "sequence" || v === "layers" || v === "data") v = "architecture";
+      if (v === "impact" && !original.examples.length && !num) pr = -1;
+      const selection = original.examples.findIndex((e) => String(e.pr) === num);
+      if (selection >= 0) pr = selection;
+      if (["-1", "-2"].includes(num)) pr = Number(num);
+      if (v === "diff" && !original.examples[pr]) v = "impact";
+      const matches = workspace && version === "matches";
+      if (!matches) {
+        lens = null;
+        filtered = false;
+      }
+      setRevision(special[v] || matches ? null : original.examples[selection], version, highlight);
+      if (matches && !lens) {
+        if (pr === -2 && original.comparison) compareModels(null, null, true);
+        else if (pr >= 0 || currentHits.length) {
+          const hits = original.examples[pr]?.hits || currentHits;
+          lens = analyze(hits, pr >= 0 ? "PR #" + num : "Custom paths");
+          filtered = true;
+        } else v = "impact";
+      }
+      if (scenario && flowid(scenario)) chosenFlow = scenario;
+      if (review && scenario && !flowid(scenario)) chosenFlow = scenario;
+      const absentScope = review && sub && !findCap(sub) && !flowid(sub);
+      if (absentScope) sub = "";
+      if (sub === "expiry-cleanup") sub = "expired";
+      if (id && !byid(id) && owner(id)) {
+        sub = sub || id;
+        id = owner(id).id;
+      }
+      const requested = D.personas.find((r) => r.id === role) || D.personas[0];
+      persona =
+        id && byid(id) && !requested.roots.includes(id)
+          ? D.personas.find((r) => r.roots.includes(id))
+          : requested;
+      const inImpact = !!(review || special[v] || lens);
+      if (!inImpact) lastRole = persona.id;
+      roots = persona.roots.map(byid);
+      allCaps = {
+        id: "all",
+        name: persona.name + " capabilities" + (original.trial ? " · Compiler trial" : ""),
+        description: "Choose a capability to explore its sub-capabilities and implementation.",
+        scenarios: roots.flatMap((c) => c.scenarios),
+        children: roots,
+      };
+
+      pause();
+      frame = 0;
+      flowIndex = 0;
+      cap = byid(id) || allCaps;
+      const nodes = walk(cap);
+      scope = nodes.find((k) => k.id === sub) || nodes.find((k) => k.scenarioIds?.includes(sub));
+      view = ["data", "layers"].includes(v) || Object.hasOwn(tabs, v) || Object.hasOwn(special, v) ? v : "map";
+      const included = new Set(scope ? walk(scope).flatMap((n) => n.scenarioIds) : []);
+      flows = scope ? cap.scenarios.filter((f) => included.has(f.id)) : cap.scenarios;
+      const absentScenario =
+        review &&
+        scenario &&
+        !flowid(scenario) &&
+        v === "architecture" &&
+        reviewScenario(review, side === "before" ? "after" : "before", scenario);
+      if ((absentScope || absentScenario) && v !== "map") flows = [];
+      steps = flows.flatMap((f) => f.interactions);
+      ids = uniq(flows.flatMap(participants));
+      active = scope || cap;
+      let extra = special[view];
+      phaseIndex = -1;
+      motion = null;
+      overview = false;
+      if (flows.some((f) => f.id === sub)) chosenFlow = sub;
+      flowIndex = Math.max(
+        0,
+        flows.findIndex((f) => f.id === chosenFlow),
+      );
+      if (lens && !lens.model && ["data", "architecture"].includes(view) && steps.some(stepMatch)) {
+        const max = strength(...steps.map(stepMatch));
+        if (!chosenFlow || flows[flowIndex].id !== chosenFlow || !flows[flowIndex].interactions.some(stepMatch))
+          flowIndex = Math.max(
+            0,
+            flows.findIndex((f) => f.interactions.some((s) => stepMatch(s) === max)),
+          );
+        frame = Math.max(
+          0,
+          replay(flows[flowIndex]).findIndex((beat) => beat.parts.some((s) => stepMatch(s) === max)),
+        );
+      }
+      sidebar.innerHTML = `<button class="logo row" onclick="capabilities()"><svg width="32" height="34" viewBox="0 0 32 34"><path fill="#8876ff" d="M1 9 16 1l15 8-15 8Z"/><path fill="#afacff" d="m1 13 15 8 15-8v6l-15 8L1 19Z"/><path fill="#7063f2" d="m1 22 15 8 15-8v4l-15 8-15-8Z"/></svg><div>Psibase <span>Atlas</span></div></button><nav aria-label="Main"><button class="${!inImpact ? "on" : ""}" onclick="capabilities()">${icon("map")}Capabilities</button>
+      <button class="${inImpact ? "on" : ""}" onclick="impactHome(pr)">${icon("impact")}Change impact</button></nav>`;
+      head.innerHTML = `<button class="menu" onclick="sidebar.classList.add('open')">${icon("menu", 20)}</button>${icon("repo")}<a target="_blank" href="${git}">gofractally / <strong>psibase</strong></a><a class="pill mono" href="${git}/commit/${D.sha}" target="_blank">${icon("commit", 15)}${D.sha.slice(0, 7)}</a><span class="fill"></span><button class="btn" aria-label="Search model" title="Search model (/)" onclick="search()">${icon("search", 16)}</button><button class="btn" aria-label="About this model" title="About this model" onclick="about()">${icon("info", 16)}</button><button class="btn hide" onclick="downloadKit()">${icon("source", 16)}${original.trial ? "Download IR" : "Download source"}</button>`;
+      intro.innerHTML = inImpact
+        ? impactHeader()
+        : `${rolebar()}${view === "map" ? "" : crumbs()}<h1>${esc(view === "map" ? allCaps.name : active.name)}</h1><p>${esc(view === "map" ? "Expand a capability to explore its branches. Use the layers icon to open its architecture." : active.description)}</p>
+        <div class="tabs">${Object.entries(tabs)
+          .map(
+            ([i, t]) =>
+              `<button class="tab ${(view === "data" ? "architecture" : view) === i ? "active" : ""}" onclick="go('${cap.id}','${scope?.id || ""}','${i}')">${icon(i)}${t}</button>`,
+          )
+          .join("")}</div>`;
+      content.innerHTML = D.stale.length
+        ? '<div class="warn">Source changed since review · ' + D.stale.length + " files need verification</div>"
+        : "";
+      content.insertAdjacentHTML(
+        "beforeend",
+        lensBar() +
+          (inImpact && !extra
+            ? `<div class="impactScope">${review ? "" : rolebar()}${view === "map" ? "" : crumbs()}<h2>${esc(view === "map" ? allCaps.name : active.name)}</h2></div>`
+            : "") +
+          '<div id="panel"></div>',
+      );
+      if (absentScenario) {
+        panel.innerHTML = `<div class="pad"><h2>${esc(absentScenario.name)}</h2>${comparisonNotes(absentScenario)}<p>No matching scenario in this revision. Select the other revision to inspect its diagram.</p></div>`;
+      } else if (review && !flows.length && view !== "map") {
+        panel.innerHTML =
+          '<div class="pad"><div class="card"><h2>No matching scenario in this revision</h2><p>The reviewed capability is absent from this side of the change.</p><button class="btn mt" onclick="switchRevision(side===&quot;before&quot;?&quot;after&quot;:&quot;before&quot;)">Switch revision</button></div></div>';
+      } else if (!flows.length && !extra && view !== "map")
+        panel.innerHTML =
+          '<div class="pad"><div class="card"><h2>No diagram yet</h2><p>This scope has no modeled steps yet.</p>' +
+          cross(active) +
+          "</div>" +
+          "</div>";
+      else if (view === "diff")
+        panel.innerHTML = `<div class="pad"><div class="card">${reviewDiff(original.examples[pr])}</div></div>`;
+      else ({ map, architecture, impact })[view]();
+      document.title =
+        (inImpact
+          ? "Change impact · " + (original.examples[pr]?.title || lens?.title || "Analysis")
+          : extra || active.name) + " · Psibase Atlas";
+      if (restoreBranch && view === "map") {
+        const row = $("branch-" + restoreBranch.id);
+        if (row) {
+          row.focus({ preventScroll: true });
+          if (restoreBranch.top === undefined) row.scrollIntoView({ block: "center", inline: "nearest" });
+          else window.scrollBy(0, row.getBoundingClientRect().top - restoreBranch.top);
+        }
+        restoreBranch = null;
+      } else window.scrollTo(0, 0);
+    }
+    let review = null,
+      side = "after",
+      marked = true;
+    function reviewLens(example, version) {
+      const snap = example[version],
+        other = example[version === "before" ? "after" : "before"];
+      const added = version === "after" ? 3 : 5;
+      const nodes = new Map(),
+        steps = new Map(),
+        components = new Map(),
+        roles = new Map();
+      const peers = new Map(other.caps.flatMap(walk).map((n) => [n.id, n]));
+      const changed = new Set();
+      for (const f of snap.caps.flatMap((c) => c.scenarios)) {
+        if (
+          metadataChanged(
+            f,
+            other.caps.flatMap((c) => c.scenarios).find((t) => t.id === f.id),
+          ) ||
+          other.changed[f.id]?.length ||
+          !Object.hasOwn(other.changed, f.id)
+        )
+          changed.add(f.id);
+        for (const i of snap.changed[f.id]) {
+          steps.set(f.interactions[i], added);
+          changed.add(f.id);
+        }
+      }
+      for (const i of [...Object.keys(snap.components), ...Object.keys(snap.actors)]) {
+        if (!other.components[i] && !other.actors[i]) components.set(i, added);
+      }
+      function visit(n) {
+        const children = n.children.map(visit),
+          peer = peers.get(n.id);
+        const level = !peer
+          ? added
+          : children.some(Boolean) ||
+              n.scenarioIds.some((i) => changed.has(i)) ||
+              n.name !== peer.name ||
+              n.description !== peer.description ||
+              n.children.map((k) => k.id).join() !== peer.children.map((k) => k.id).join() ||
+              n.scenarioIds.join() !== peer.scenarioIds.join()
+            ? 4
+            : 0;
+        nodes.set(n.id, level);
+        return level;
+      }
+      snap.caps.forEach(visit);
+      return { title: "PR #" + example.pr, model: true, steps, nodes, components, roles };
+    }
+    function setRevision(example, version, highlights) {
+      const was = review;
+      if (!example && !was) return;
+      side = version === "before" ? "before" : "after";
+      marked = highlights !== "plain";
+      review = example || null;
+      D = review ? { ...original, ...review[side], stale: [] } : original;
+      C = D.components;
+      catalog = D.caps.flatMap(walk);
+      allFlows = D.caps.flatMap((c) => c.scenarios);
+      filtered = false;
+      lens = review && marked ? reviewLens(review, side) : null;
+      if (was !== review) {
+        expanded.clear();
+        lastPersona = undefined;
+        chosenFlow = review?.primary;
+        if (review) {
+          lastPersona = D.personas[0].id;
+          for (const c of [...review.before.caps, ...review.after.caps].flatMap(walk))
+            if (c.children.length) expanded.add(c.id);
+        }
+      }
+    }
+    function openReview(v, scenario = "", version = "after") {
+      const r = original.examples[pr],
+        last = reviewLocations.get(r.pr);
+      if (!scenario && last)
+        return navigate(reviewRoute(v, last.cap, last.sub, last.role, last.side, last.marked, last.scenario));
+      const cap = r[version].caps[0],
+        n = walk(cap).find((x) => x.scenarioIds.includes(scenario));
+      const sub = n?.id || "";
+      chosenFlow = scenario || r.primary;
+      navigate(reviewRoute(v, cap.id, sub, r.after.personas[0].id, version, true, chosenFlow));
+    }
+    function switchRevision(version, highlights = marked) {
+      const oldScroll = window.scrollY,
+        oldLeft = $("layerBoard")?.scrollLeft || 0;
+      const selected = flows[flowIndex]?.id || chosenFlow;
+      const same = version === side,
+        keepOverview = overview,
+        priorFrame = motion ? frame : null;
+      const prior = motion?.beat;
+      const signature = (beat) =>
+        JSON.stringify(beat.parts.map((s) => [s.sender, s.receiver, s.kind, s.action, s.data]));
+      const occurrence = prior
+        ? timeline()
+            .slice(0, frame)
+            .filter((b) => signature(b) === signature(prior)).length
+        : 0;
+      const name = flows[flowIndex] && phasesOf(flows[flowIndex])[phaseIndex]?.name;
+      const current = location.hash.slice(1).split("/");
+      const retained = scope?.id || (current[0] === "impact" ? current[5] : current[1]) || "";
+      history.replaceState(
+        null,
+        "",
+        "#" +
+          reviewRoute(
+            view === "data" ? "architecture" : view,
+            cap.id,
+            retained,
+            persona.id,
+            version,
+            highlights,
+            selected,
+          ),
+      );
+      render();
+      if (name && flows[flowIndex]?.id === selected && $("layerBoard")) {
+        phaseIndex = phasesOf(flows[flowIndex]).findIndex((p) => p.name === name);
+        architecture();
+      }
+      if (keepOverview && $("layerBoard") && flows.length > 1) {
+        overview = true;
+        architecture();
+      }
+      // Restore by interaction identity, never by a position from a different revision.
+      if (prior && !overview && $("layerBoard") && flows[flowIndex]?.id === selected) {
+        const match = same
+          ? priorFrame
+          : timeline()
+              .map((b, i) => (signature(b) === signature(prior) ? i : -1))
+              .filter((i) => i >= 0)[occurrence];
+        if (match !== undefined && match < timeline().length) {
+          frame = match;
+          paintFlow(false, false);
+        }
+      }
+      if ($("layerBoard")) $("layerBoard").scrollLeft = oldLeft;
+      window.scrollTo(0, oldScroll);
+    }
+    const reviewLocations = new Map();
+    function impactHome(i, v = "summary") {
+      if (review)
+        reviewLocations.set(review.pr, {
+          cap: cap.id,
+          sub: scope?.id || "",
+          role: persona.id,
+          side,
+          marked,
+          scenario: flows[flowIndex]?.id || chosenFlow,
+        });
+      pr = original.examples.length ? i : -1;
+      navigate(["impact", original.examples[pr]?.pr || pr, v].join("/"));
+    }
+    function compareBar() {
+      const status = side === "after" ? "Added" : "Removed",
+        level = side === "after" ? 3 : 5;
+      return `<div class="revbar row">
+
+ <div class="revbuttons row" role="group" aria-label="Model revision">${["before", "after"].map((i) => `<button aria-pressed="${i === side}" onclick="switchRevision('${i}')">${i === "before" ? "Before" : "After"} <span class="mono">${review[i].sha.slice(0, 7)}</span></button>`).join("")}</div>
+ <label class="row"><input type="checkbox" ${marked ? "checked" : ""} onchange="switchRevision(side,this.checked)">Show changes</label>
+ ${marked ? `<small>${mark(level)}${status} &nbsp; ${mark(4)}Changed</small>` : ""}
+ </div>`;
+    }
+    function downloadReview(what) {
+      const r = original.examples[pr],
+        a = document.createElement("a");
+      a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(what === "patch" ? r.patch : r[what].raw);
+      a.download = "pr-" + r.pr + "-" + (what === "patch" ? "model.diff" : what + ".json");
+      a.click();
+    }
+    function reviewDiff(r) {
+      return `<div class="row diffTools"><strong>Model diff</strong><span class="fill"></span>
+ <button class="link" onclick="downloadReview('before')">Before JSON</button>
+ <button class="link" onclick="downloadReview('after')">After JSON</button>
+ <button class="btn" onclick="downloadReview('patch')">Download .diff</button></div>
+ <pre class="rawpatch" tabindex="0">${r.patch
+   .trimEnd()
+   .split("\n")
+   .map(
+     (line) =>
+       `<span class="${line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ") ? "file" : line.startsWith("+") ? "plusline" : line.startsWith("-") ? "minusline" : line.startsWith("@@") ? "hunk" : ""}">${esc(line)}</span>`,
+   )
+   .join("\n")}</pre>`;
+    }
+    function reviewScenario(r, version, id) {
+      return r[version].caps.flatMap((c) => c.scenarios).find((x) => x.id === id);
+    }
+    function metadataChanged(a, b) {
+      return (
+        a &&
+        b &&
+        ["name", "description", "entry", "phases"].some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
+      );
+    }
+    function comparisonNotes(f) {
+      if (!review) return "";
+      const before = reviewScenario(review, "before", f.id),
+        after = reviewScenario(review, "after", f.id);
+      const rename = before && after && before.name !== after.name;
+      return `<section class="scenarioCompare" aria-label="Scenario comparison">
+      ${rename ? `<div class="renamed">Renamed · ${esc(review.scenarioRenames?.[f.id] || "Same scenario ID")}</div>` : ""}
+      ${["before", "after"]
+        .map((v) => {
+          const item = v === "before" ? before : after;
+          const label = v === "before" ? "Before" : "After";
+          const count = item?.interactions.length;
+          return `<button class="${item ? "" : "absent"}" aria-pressed="${side === v}" aria-label="Show ${label} scenario" onclick="switchRevision('${v}')"><b>${label}<span>${item ? count + (count === 1 ? " step" : " steps") : "Absent"}</span></b>${rename && item ? `<strong>${esc(item.name)}</strong>` : ""}${item ? esc(item.description) : v === "before" ? "This scenario was added in the PR." : "This scenario was removed in the PR."}</button>`;
+        })
+        .join("")}</section>`;
+    }
+    function changeReport(r) {
+      const before = r.before.caps[0].scenarios,
+        after = r.after.caps[0].scenarios;
+      const actions = after
+        .concat(before.filter((f) => !after.some((t) => t.id === f.id)))
+        .map((f) => {
+          const current = after.find((t) => t.id === f.id);
+          const old = before.find((o) => o.id === f.id),
+            added = r.after.changed[f.id]?.length || 0,
+            removed = r.before.changed[f.id]?.length || 0;
+          if (!added && !removed && old && current && !metadataChanged(old, current)) return "";
+          return `<button class="list reviewflow" onclick="openReview('architecture','${f.id}','${current ? "after" : "before"}')">${icon("architecture")}<b class="fill">${old && current && old.name !== current.name ? esc(old.name) + " → " : ""}${esc(f.name)}</b>${!current ? "Removed" : old ? "" : '<span class="newflow">New scenario</span>'}<span class="newflow">+${added}</span><span class="minus">−${removed}</span>${icon("more")}</button>`;
+        })
+        .join("");
+      return `<div class="card summary6"><div class="row spread"><small class="mono">${r.base.slice(0, 7)} → ${r.commit.slice(0, 7)}</small>${ext(git + "/pull/" + r.pr, "PR #" + r.pr)}</div>
+ <h2>${esc(r.summary)}</h2>
+ <ul>${r.details.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+ <small>Reconstructed from the PR and its first parent. Covers the reviewed scenarios only.</small></div>
+ <div class="card"><div class="row spread"><h2>Changed scenarios</h2><small>Interactions added / removed</small></div>${actions}</div>
+ <details class="card fold6"><summary>Source matches · ${r.hits.length} files</summary><p>These are review candidates against the current Atlas snapshot. A matching file alone does not establish a change in behavior.</p><div id="matches6"></div></details>`;
+    }
+
+    let persona,
+      roots,
+      allCaps,
+      lens = null,
+      customPaths = "packages/system/AuthRecover/service/src/lib.rs",
+      filtered = false;
+    let catalog = D.caps.flatMap(walk),
+      findCap = (id) => catalog.find((n) => n.id === id),
+      allFlows = D.caps.flatMap((c) => c.scenarios);
+    const owner = (id) => D.caps.find((c) => walk(c).some((n) => n.id === id));
+    const strength = (...a) => Math.max(0, ...a),
+      paint = (l) => ["#68779a", "#cb7709", "#cd3460", "#008561", "#3266be", "#c92f53"][l];
+    const stepMatch = (s) => lens?.steps.get(s) || 0;
+    const nodeMatch = (n) => lens?.nodes.get(n.id) || 0;
+    const mark = (l) =>
+      l === 5
+        ? '<span class="mark m5" title="Removed" aria-label="Removed">−</span>'
+        : l >= 3
+          ? `<span class="mark m${l}" title="${l === 3 ? "Added" : "Edited"}" aria-label="${l === 3 ? "Added" : "Edited"}">${l === 3 ? "+" : "~"}</span>`
+          : l
+            ? `<span class="mark m${l}" title="${l === 2 ? "Declaration overlap" : "File or dependency match"}" aria-label="${l === 2 ? "Declaration overlap" : "File or dependency match"}">${l === 2 ? "◆" : "●"}</span>`
+            : "";
+    function analyze(hits, title) {
+      let files = new Set(hits.map((h) => h.path)),
+        steps = new Map(),
+        nodes = new Map(),
+        components = new Map();
+      for (const [i, c] of Object.entries(C))
+        if (files.has(c.path) || hits.some((h) => h.components.includes(i))) components.set(i, 1);
+      for (const f of allFlows)
+        for (const s of f.interactions) {
+          const precise = hits.some(
+            (h) =>
+              h.path === (s.sourcePath || C[s.source].path) &&
+              h.priority?.some((p) => p.scenario === f.id && p.step === s.action),
+          );
+          const l = precise ? 2 : [s.sender, s.receiver, s.source].some((i) => components.has(i)) ? 1 : 0;
+          if (precise) components.set(s.source, 2);
+          steps.set(s, l);
+        }
+      function visit(n) {
+        if (nodes.has(n.id)) return nodes.get(n.id);
+        let l = strength(
+          n.sources?.some((p) => files.has(p)) ? 1 : 0,
+          ...n.children.map(visit),
+          ...(n.uses || []).map((i) => (visit(findCap(i)) ? 1 : 0)),
+          ...n.scenarioIds.flatMap((id) => flowid(id).interactions.map((s) => steps.get(s))),
+        );
+        nodes.set(n.id, l);
+        return l;
+      }
+      D.caps.forEach(visit);
+      return { files, steps, nodes, components, title, hits };
+    }
+    function activateImpact(target, mode) {
+      lens = analyze(currentHits, D.examples[pr] ? "PR #" + D.examples[pr].pr : "Custom paths");
+      filtered = true;
+      expanded.clear();
+      if (target === "all" && !persona.roots.some((i) => lens.nodes.get(i)))
+        persona = D.personas.find((r) => r.roots.some((i) => lens.nodes.get(i))) || persona;
+      go(target, "", mode);
+    }
+    function clearLens() {
+      lens = null;
+      filtered = false;
+      impactHome(pr);
+    }
+    function legend() {
+      if (lens?.model)
+        return `<span>${mark(3)} Added</span><span>${mark(4)} Edited</span><small>Removed items appear in the diff summary.</small>`;
+      return `<span>${mark(2)} Declaration overlap</span><span>${mark(1)} File or dependency match</span>`;
+    }
+    function lensBar() {
+      if (review) return compareBar();
+      if (!lens || special[view]) return "";
+      const n = steps.filter((s) => stepMatch(s)).length;
+      return `<div class="lens row"><button class="link" onclick="go(cap.id,'','impact')">${icon("impact")} ${esc(lens.title)}</button>${legend()}<small>${n} / ${steps.length} steps ${lens.model ? "added" : "flagged"}</small><span class="fill"></span><button class="btn" onclick="clearLens()">Clear impact ${icon("close", 14)}</button></div>`;
+    }
+    function rolebar() {
+      return `<div class="roles row"><span class="label">Persona</span>${D.personas.map((r) => `<button aria-pressed="${r === persona}" onclick="go('all','',special[view]?'map':view,'${r.id}')">${esc(r.name)} ${mark(lens?.model ? lens.roles.get(r.id) : strength(...r.roots.map((id) => nodeMatch(byid(id)))))} </button>`).join("")}</div>`;
+    }
+    function openCap(id, v = "map") {
+      const c = owner(id);
+      go(c.id, id === c.id ? "" : id, v);
+    }
+    function cross(n) {
+      return (n.uses || [])
+        .map(
+          (id) =>
+            `<button class="ref" onclick="openCap('${id}')">↗ Uses ${esc(findCap(id).name)} ${mark(nodeMatch(findCap(id)))}</button>`,
+        )
+        .join("");
+    }
+    // The URL keeps the selected scope. Expansion is independent for each branch.
+    const expanded = new Set();
+    let lastPersona, restoreBranch;
+    function toggleBranch(id) {
+      const n = findCap(id);
+      const closing = expanded.has(id);
+      restoreBranch = { id, top: $("branch-" + id).getBoundingClientRect().top };
+      if (closing) {
+        for (const k of walk(n)) expanded.delete(k.id);
+        if (walk(n).includes(active)) {
+          const parent = lineage(allCaps, id).at(-2);
+          if (parent === allCaps) go("all");
+          else openCap(parent.id);
+        } else render();
+      } else {
+        expanded.add(id);
+        openCap(id);
+      }
+    }
+    function accessStatus(f) {
+      return f.entry.access[persona?.id] || "unknown";
+    }
+    function accessibilityBadge(n) {
+      const list = walk(n)
+        .flatMap((k) => k.scenarioIds.map(flowid))
+        .filter(Boolean);
+      if (!list.length) return "";
+      const gaps = list.filter((f) => accessStatus(f) === "notFound");
+      const unknown = list.some((f) => accessStatus(f) === "unknown");
+      if (!gaps.length && !unknown) return "";
+      const label = !gaps.length
+        ? "Access unverified"
+        : gaps.length < list.length
+          ? "Some paths lack a UI or CLI"
+          : "No UI or CLI found";
+      return `<span class="availability">${label}</span>`;
+    }
+    function accessNote(f) {
+      const status = accessStatus(f);
+      if (status === "verified") return "";
+      const entry =
+        f.entry.kind === "api" ? "API entry" : f.entry.kind === "test" ? "Test harness" : "Interface";
+      return `<div class="accessNote"><strong>${entry} · ${status === "notFound" ? "No UI or CLI found" : "Access unverified"}</strong> &nbsp;${esc(f.entry.note || "The path for this persona has not been verified.")}</div>`;
+    }
+    function map() {
+      if (review && !D.caps.some((c) => c.scenarios.length)) {
+        panel.innerHTML = `<div class="pad"><div class="card"><h2>No matching capability in this revision</h2><p>This comparison covers only the changes in PR #${review.pr}. The new branch appears in After.</p><button class="btn mt" onclick="switchRevision('after')">See added capabilities</button></div></div>`;
+        return;
+      }
+      if (lastPersona !== persona.id) {
+        expanded.clear();
+        lastPersona = persona.id;
+      }
+      if (active !== allCaps) {
+        for (const k of lineage(allCaps, active.id).slice(1)) if (k.children.length) expanded.add(k.id);
+      }
+      const visible = (n) => !lens || !filtered || nodeMatch(n);
+      function branch(n, depth, color) {
+        const kids = n.children.filter(visible);
+        const open = kids.length && expanded.has(n.id);
+        const modeled = walk(n).some((k) => k.scenarioIds.length);
+        const name = esc(n.name);
+        const title = `<span class="branchText"><strong>${mark(nodeMatch(n))}${name}${accessibilityBadge(n)}</strong><small>${esc(n.description)}</small></span>`;
+        const label = kids.length
+          ? `<button id="branch-${n.id}" aria-expanded="${!!open}" aria-label="${name}" class="branchLabel" onclick="toggleBranch('${n.id}')"><span class="disclose">${icon("more")}</span>${title}<span class="count" title="Sub-capabilities">${kids.length}</span></button>`
+          : `<div class="branchLabel" id="branch-${n.id}" tabindex="-1">${title}</div>`;
+        const link = modeled
+          ? `<button class="diagramLink" aria-label="View architecture for ${name}" title="View architecture for ${name}" onclick="openCap('${n.id}','architecture')">${icon("architecture", 18)}</button>`
+          : "";
+        return `<section class="${depth ? "limb" : "tree color" + color}"><div aria-current="${active === n}" class="branch ${depth ? "leaf" : "trunk"} ${active === n ? "current" : ""} ${nodeMatch(n) ? "tint" + nodeMatch(n) : ""}">${label}${link}</div>${cross(n)}${open ? `<div class="twigs">${kids.map((k) => branch(k, depth + 1, color)).join("")}</div>` : ""}</section>`;
+      }
+      const items = roots.filter(visible);
+      panel.innerHTML = `<div class="pad taxonomy"><div class="bar">
+        <small>${items.length} top-level ${items.length === 1 ? "capability" : "capabilities"} · ${items.flatMap(walk).filter(visible).length} total</small>${active === allCaps ? "" : `<span class="tag">Scope · ${esc(active.name)}</span>`}<span class="fill"></span>
+        ${lens && !lens.model ? `<button class="btn" onclick="filtered=!filtered;map()">${filtered ? "Show all" : "Flagged only"}</button>` : ""}
+        <button class="btn" ${expanded.size ? "" : "disabled"} onclick="expanded.clear();go('all')">Collapse all</button>
+        </div><div class="forest">${items.map((c, j) => branch(c, 0, j % 3)).join("") || "<p>No matching capabilities for this persona.</p>"}</div></div>`;
+    }
+    let currentHits = [];
+    function reviewSummary() {
+      const report = analyze(currentHits, "");
+      const affected = D.caps.filter((c) => report.nodes.get(c.id));
+      const first = affected
+        .sort((a, b) => report.nodes.get(b.id) - report.nodes.get(a.id))
+        .find((c) => c.scenarios.some((f) => f.interactions.some((s) => report.steps.get(s))));
+      return `<div class="card mt"><div class="row spread bar"><h2>Explore impact</h2><div class="row">${legend()}</div></div><p>Each view uses the same changed files. A declaration overlap means a diff hunk touches a step’s enclosing declaration. File and dependency matches are broader review candidates. Neither proves a behavior change.</p><div class="bar mt">${["map", "architecture"].map((v) => `<button class="btn ${v === "map" ? "primary" : ""}" onclick="activateImpact('${v === "map" ? "all" : first?.id || "all"}','${v}')">${icon(v)} ${tabs[v] || "Data flow"}</button>`).join("")}</div>
+ ${D.personas
+   .map((r) => {
+     let cs = r.roots.map(byid).filter((c) => report.nodes.get(c.id));
+     return `<div class="row impactRoles"><b>${esc(r.name)}</b>${cs.map((c) => `<button class="btn" onclick="persona=D.personas.find(r=>r.id==='${r.id}');activateImpact('${c.id}','map')">${mark(report.nodes.get(c.id))}${esc(c.name)}</button>`).join("") || "<small>No mapped matches</small>"}</div>`;
+   })
+   .join("")}</div>`;
+    }
+
+    function walk(n) {
+      return [n, ...n.children.flatMap(walk)];
+    }
+    function lineage(n, id) {
+      if (n.id === id) return [n];
+      for (const child of n.children) {
+        const path = lineage(child, id);
+        if (path) return [n, ...path];
+      }
+    }
+    function returnToMap(id) {
+      if (id === "all") {
+        expanded.clear();
+        go("all");
+        return;
+      }
+      if (filtered && !nodeMatch(findCap(id))) filtered = false;
+      restoreBranch = { id };
+      openCap(id, "map");
+    }
+
+    let timer = null,
+      frame = 0,
+      flowIndex = 0,
+      phaseIndex = -1,
+      chosenFlow,
+      motion,
+      overview = false;
+    const G = D.architecture;
+    function phasesOf(f) {
+      const phases = f.phases || [{ name: f.name, start: 1 }];
+      return phases.map(({ name, start }, i) => ({
+        name,
+        start,
+        parts: f.interactions.slice(start - 1, phases[i + 1] ? phases[i + 1].start - 1 : undefined),
+      }));
+    }
+    // Keep the recorded step index for phase ranges and evidence. Build one
+    // continuous trace first so replaying a slice preserves the caller stack.
+    const timelines = new WeakMap();
+    function replay(f) {
+      if (!f) return [];
+      if (timelines.has(f)) return timelines.get(f);
+      const beats = [],
+        stack = [f.interactions[0].sender],
+        phases = phasesOf(f);
+      let phase = 0;
+      function append(s, index) {
+        const prev = beats.at(-1),
+          call = prev?.parts[0];
+        if (
+          s.kind === "return" &&
+          prev?.phase === phase &&
+          prev.parts.length === 1 &&
+          call.kind !== "return" &&
+          call.sender === s.receiver &&
+          call.receiver === s.sender
+        )
+          prev.parts.push(s);
+        else beats.push({ parts: [s], index, phase });
+      }
+      for (const [i, s] of f.interactions.entries()) {
+        if (phases[phase + 1]?.start === i + 1) phase++;
+        append(s, i);
+        if (stack.at(-1) !== s.sender) throw Error("Disconnected scenario " + f.id);
+        if (s.kind === "return") {
+          if (stack.length < 2 || stack.at(-2) !== s.receiver) throw Error("Invalid reply in " + f.id);
+          stack.pop();
+        } else if (s.sender !== s.receiver) stack.push(s.receiver);
+        if (s.kind === "handoff") break;
+        const next = f.interactions[i + 1]?.sender;
+        while (next ? stack.at(-1) !== next : stack.length > (f.entry.kind === "interface" ? 2 : 1)) {
+          if (stack.length < 2) throw Error("Disconnected scenario " + f.id);
+          const from = stack.pop();
+          append({ sender: from, receiver: stack.at(-1), kind: "return", inferred: true }, i);
+        }
+      }
+      timelines.set(f, beats);
+      return beats;
+    }
+    function timelineFor(f, phase) {
+      return phase < 0 ? replay(f) : replay(f).filter((b) => b.phase === phase);
+    }
+    const timeline = () => timelineFor(flows[flowIndex], phaseIndex);
+    function pause() {
+      if (timer !== null) cancelAnimationFrame(timer);
+      timer = null;
+      if ($("play")) syncControls();
+    }
+    function syncControls() {
+      const last = frame === timeline().length - 1;
+      const ended = last && motion?.done === true;
+      const playing = timer !== null && motion?.autoplay;
+      $("prevStep").disabled = !motion || frame === 0;
+      $("nextStep").disabled = !!motion && last;
+      $("play").disabled = ended;
+      $("play").textContent = ended ? "✓ End" : playing ? "Ⅱ Pause" : "▶ Play";
+      $("play").title = ended ? "End of playback. Reset to start over." : playing ? "Pause" : "Play";
+    }
+    function seek(i, autoplay = false) {
+      if (i < 0 || i >= timeline().length) return;
+      pause();
+      frame = i;
+      paintFlow(autoplay);
+    }
+    function advance(delta) {
+      if (!motion && delta < 0) return;
+      seek(motion ? frame + delta : frame);
+    }
+    function jumpPhase(delta) {
+      const f = flows[flowIndex];
+      const current = phaseIndex >= 0 ? phaseIndex : timeline()[frame].phase;
+      const target = current + delta;
+      if (target < 0 || target >= phasesOf(f).length) return;
+      if (phaseIndex >= 0) {
+        choosePhase(target);
+        seek(0);
+      } else {
+        seek(replay(f).findIndex((beat) => beat.phase === target));
+      }
+    }
+    function play() {
+      if (timer !== null && motion?.autoplay) {
+        pause();
+        return;
+      }
+      if (motion?.done && frame === timeline().length - 1) return;
+      if (!motion || motion.done || timer !== null) seek(frame, true);
+      else {
+        motion.autoplay = true;
+        motion.last = null;
+        timer = requestAnimationFrame(tick);
+        syncControls();
+      }
+    }
+    function tick(now) {
+      const m = motion;
+      if (document.hidden) {
+        m.last = null;
+        timer = requestAnimationFrame(tick);
+        return;
+      }
+      m.elapsed += Math.min(1000, now - (m.last ?? now));
+      m.last = now;
+      const part = m.parts[m.leg];
+      if (m.elapsed >= part.duration) {
+        if (m.leg === m.parts.length - 1) {
+          m.done = true;
+          m.dot.setAttribute("transform", part.end);
+          if (!m.autoplay || frame === timeline().length - 1) {
+            // Freeze on the leg that actually completed. Its direction, label and
+            // final point must agree, even if it is an inferred return.
+            pause();
+            return;
+          }
+          seek(frame + 1, true);
+          return;
+        }
+        m.elapsed = 0;
+        m.leg++;
+        drawLeg();
+      }
+      const leg = m.parts[m.leg];
+      const progress = Math.min(1, m.elapsed / (leg.duration - 325));
+      const point = leg.path.getPointAtLength(leg.length * progress);
+      m.dot.setAttribute("transform", `translate(${point.x} ${point.y})`);
+      if (m.autoplay || m.follow) {
+        const dot = m.dot.getBoundingClientRect(),
+          board = m.board.getBoundingClientRect();
+        const top = Math.min(m.player.getBoundingClientRect().height + 66, innerHeight / 2);
+        const adjust = (v, min, max) => (v < min ? v - min : v > max ? v - max : 0);
+        const dx = adjust(dot.left, board.left + 48, board.right - 48);
+        const dy = adjust(dot.top, top, innerHeight - 64);
+        if (dx) m.board.scrollLeft += dx;
+        if (dy) window.scrollBy(0, dy);
+      }
+      timer = requestAnimationFrame(tick);
+    }
+    // Candidate positions use actual SVG geometry. Prefer the middle of the
+    // route and keep the label clear of the active line, nodes and row titles.
+    function arrowLabel(s) {
+      if (s.inferred) return ["Inferred return", "Resume in " + labelOf(s.receiver)];
+      const key = (x) => x.trim().toLowerCase();
+      return !s.data || key(s.data) === key(s.action) ? [s.action] : [s.action, s.data];
+    }
+    function arrowText(s, x, y) {
+      return arrowLabel(s)
+        .map(
+          (line, i) =>
+            `<text x="${x}" y="${y + i * 15}" text-anchor="middle" font-weight="${i ? 450 : 650}" font-size="${i ? 12 : 13}">${esc(line)}</text>`,
+        )
+        .join("");
+    }
+    function positionPayload(m, leg, s) {
+      const label = m.board.querySelector(".payload"),
+        svg = label.ownerSVGElement;
+      const bg = label.querySelector("rect"),
+        leader = label.querySelector("line");
+      const words = label.querySelector(".words");
+      words.innerHTML = arrowText(s, 0, 17);
+      const w = Math.ceil(words.getBBox().width) + 24,
+        h = arrowLabel(s).length > 1 ? 41 : 26;
+      const level = stepMatch(s);
+      bg.setAttribute("stroke", level ? paint(level) : "#876ee6");
+      bg.setAttribute("fill", level === 3 ? "#e2f9ee" : level === 5 ? "#ffebef" : "#f3f0ff");
+      words.setAttribute("fill", level === 3 ? "#085b40" : level === 5 ? "#a62341" : "#4930b2");
+      const { width, height } = svg.viewBox.baseVal;
+      const boxes = [...svg.querySelectorAll(".unit, .layerName")].map((el) => {
+        const r = el.getBBox(),
+          tr = el.transform.baseVal.consolidate()?.matrix;
+        return { x: r.x + (tr?.e || 0), y: r.y + (tr?.f || 0), w: r.width, h: r.height };
+      });
+      const samples = Array.from({ length: 41 }, (_, i) => leg.path.getPointAtLength((leg.length * i) / 40));
+      let best;
+      for (const i of [20, 16, 24, 12, 28, 8, 32, 4, 36]) {
+        const p = samples[i];
+        for (const [dx, dy] of [
+          [0, -h / 2 - 6],
+          [0, h / 2 + 6],
+          [0, -21],
+          [0, 21],
+          [w / 2 + 10, 0],
+          [-w / 2 - 10, 0],
+          [0, -42],
+          [0, 42],
+          [w / 2 + 9, -23],
+          [-w / 2 - 9, -23],
+          [w / 2 + 9, 23],
+          [-w / 2 - 9, 23],
+          ...[48, -48, 55, -55, 75, -75, 100, -100].flatMap((y) =>
+            [0, w / 2 + 10, -w / 2 - 10].map((x) => [x, y]),
+          ),
+        ]) {
+          const x = Math.max(7, Math.min(width - w - 7, p.x + dx - w / 2)),
+            y = Math.max(5, Math.min(height - h - 5, p.y + dy - h / 2));
+          const hit = boxes.some(
+            (b) => x < b.x + b.w + 4 && x + w > b.x - 4 && y < b.y + b.h + 4 && y + h > b.y - 4,
+          );
+          const crosses = samples.some((q) => q.x > x - 5 && q.x < x + w + 5 && q.y > y - 5 && q.y < y + h + 5);
+          const ax = Math.max(x, Math.min(x + w, p.x)),
+            ay = Math.max(y, Math.min(y + h, p.y));
+          const cost =
+            Number(hit) * 10000 +
+            Number(crosses) * 1000 +
+            Math.abs(i - 20) +
+            Math.hypot(ax - p.x, ay - p.y) +
+            Math.abs(x + w / 2 - p.x) * 0.045;
+          if (!best || cost < best.cost) best = { cost, x, y, ax, ay, p };
+        }
+      }
+      const { x, y, ax, ay, p } = best;
+      bg.setAttribute("width", w);
+      bg.setAttribute("height", h);
+      words.setAttribute("transform", `translate(${w / 2} 0)`);
+      label.setAttribute("transform", `translate(${x} ${y})`);
+      for (const [key, v] of Object.entries({ x1: ax - x, y1: ay - y, x2: p.x - x, y2: p.y - y }))
+        leader.setAttribute(key, v);
+    }
+    function drawLeg() {
+      const m = motion,
+        leg = m.parts[m.leg],
+        s = leg.step;
+      for (const u of m.board.querySelectorAll(".unit"))
+        u.classList.toggle("lit", [s.sender, s.receiver].includes(u.dataset.unit));
+      for (const part of m.parts) part.path.setAttribute("opacity", part === leg ? 1 : 0);
+      positionPayload(m, leg, s);
+      if (m.follow || m.autoplay) {
+        const box = m.board.getBoundingClientRect(),
+          label = m.board.querySelector(".payload rect").getBoundingClientRect();
+        if (label.right > box.right - 12) m.board.scrollLeft += label.right - box.right + 12;
+        else if (label.left < box.left + 12) m.board.scrollLeft += label.left - box.left - 12;
+      }
+      const index = s.inferred ? m.beat.index : m.flow.interactions.indexOf(s);
+      const now = $("now");
+      const counter = `${index + 1} / ${m.flow.interactions.length}`;
+      now.innerHTML = `<b>${counter}</b>`;
+      const desc = `${s.inferred ? "After step" : "Step"} ${counter} · ${labelOf(s.sender)} → ${labelOf(s.receiver)} · ${arrowLabel(s).join(" · ")}`;
+      now.setAttribute("aria-label", desc);
+      $("playhead").setAttribute("aria-valuetext", desc);
+      now.disabled = !!s.inferred;
+      now.title = s.inferred ? "Inferred from the call stack" : "View source evidence";
+      now.onclick = s.inferred
+        ? null
+        : () => {
+            pause();
+            proof(steps.indexOf(s));
+          };
+      for (const el of document.querySelectorAll("[data-phase]"))
+        el.classList.toggle("current", phaseIndex < 0 && +el.dataset.phase === m.beat.phase);
+    }
+    function paintFlow(autoplay = false, follow = true) {
+      const f = flows[flowIndex],
+        list = timeline(),
+        beat = list[frame],
+        board = $("layerBoard");
+      $("playhead").value = frame;
+      board.innerHTML = diagram([f], beat, phaseIndex);
+      const parts = [...board.querySelectorAll(".motion path")].map((path, i) => {
+        const length = path.getTotalLength(),
+          end = path.getPointAtLength(length);
+        const duration = (i ? 1250 : 1500) + Math.min(850, length * 0.9);
+        return { path, length, duration, end: `translate(${end.x} ${end.y})`, step: beat.parts[i] };
+      });
+      motion = {
+        autoplay,
+        follow,
+        flow: f,
+        beat,
+        parts,
+        board,
+        player: document.querySelector(".player"),
+        dot: board.querySelector(".motion circle"),
+        leg: 0,
+        elapsed: 0,
+      };
+      drawLeg();
+      timer = requestAnimationFrame(tick);
+      syncControls();
+    }
+    function choosePhase(index) {
+      phaseIndex = index;
+      frame = 0;
+      architecture();
+      const btn = document.querySelector('[data-phase="' + index + '"]');
+      btn?.focus({ preventScroll: true });
+    }
+    function selectWire(a, b, fallback) {
+      if (overview) {
+        proof(fallback);
+        return;
+      }
+      const list = timeline();
+      const hits = list
+        .map((beat, i) =>
+          beat.parts.some((s) => (s.sender === a && s.receiver === b) || (s.sender === b && s.receiver === a))
+            ? i
+            : -1,
+        )
+        .filter((i) => i >= 0);
+      if (!hits.length) {
+        proof(fallback);
+        return;
+      }
+      const next = motion ? hits.find((i) => i > frame) : hits[0];
+      seek(next ?? hits.at(-1));
+    }
+    function scenarioMark(f) {
+      if (!review || !marked) return mark(strength(...f.interactions.map(stepMatch)));
+      const other = review[side === "after" ? "before" : "after"];
+      if (!Object.hasOwn(other.changed, f.id)) return mark(side === "after" ? 3 : 5);
+      return mark(
+        metadataChanged(
+          f,
+          other.caps.flatMap((c) => c.scenarios).find((t) => t.id === f.id),
+        ) ||
+          review[side].changed[f.id].length ||
+          other.changed[f.id].length
+          ? 4
+          : 0,
+      );
+    }
+    function chooseScenario(index) {
+      overview = index < 0;
+      flowIndex = overview ? 0 : index;
+      chosenFlow = flows[flowIndex].id;
+      if (review && !overview)
+        history.replaceState(
+          null,
+          "",
+          "#" + reviewRoute("architecture", cap.id, scope?.id || "", persona.id, side, marked, chosenFlow),
+        );
+      phaseIndex = -1;
+      frame = 0;
+      architecture();
+    }
+    function architecture() {
+      pause();
+      motion = null;
+      const f = flows[flowIndex],
+        phases = phasesOf(f),
+        list = timeline();
+      const head = `<div class="scenarioHead row">${flows.length > 1 ? '<strong class="caption">Scenarios</strong>' : review || accessStatus(f) !== "verified" ? `<strong class="caption">Scenario</strong><span class="single">${esc(f.name)}</span>` : ""}
+      ${
+        flows.length > 1
+          ? `<div class="flowPaths" role="group" aria-label="Scenarios">
+      <button aria-pressed="${overview}" onclick="chooseScenario(-1)">Overview</button>
+      ${flows.map((t, i) => `<button aria-pressed="${!overview && flowIndex === i}" onclick="chooseScenario(${i})">${scenarioMark(t)}${esc(t.name)}</button>`).join("")}</div>`
+          : ""
+      }
+      ${overview ? "" : `<button class="btn sequenceButton" onclick="sequence()">${icon("sequence", 16)} View sequence</button>`}</div>`;
+      if (overview) {
+        const shown = (cap === allCaps ? roots : [cap]).filter((c) =>
+          c.scenarios.some((t) => flows.includes(t)),
+        );
+        panel.innerHTML = `<div class="pad arch">${head}<p class="guide6">Choose a scenario to play its phases or view its sequence.</p>${flows.some((x) => accessStatus(x) !== "verified") ? `<div class="accessNote">Some scenarios have no verified user interface. Select a scenario for entry point evidence.</div>` : ""}${shown.map((c) => `${cap === allCaps ? `<button class="link bar" onclick="go('${c.id}','','architecture')">${esc(c.name)} ${icon("more")}</button>` : ""}<div class="board scroll">${diagram(c.scenarios.filter((t) => flows.includes(t)))}</div>`).join("")}</div>`;
+        return;
+      }
+      const button = (i, name, range) =>
+        `<button data-phase="${i}" aria-pressed="${phaseIndex === i}" onclick="choosePhase(${i})"><b>${esc(name)}</b><small>${range}</small></button>`;
+      const choices = phases
+        .map(({ name, start, parts }, i) =>
+          button(
+            i,
+            name,
+            parts.length === 1 ? "Step " + start : "Steps " + start + "–" + (start + parts.length - 1),
+          ),
+        )
+        .join("");
+
+      panel.innerHTML = `<div class="pad arch">
+ ${head}
+ ${accessNote(f)}${review ? comparisonNotes(f) : flows.length > 1 && f.description !== active.description ? `<p class="changeNote">${esc(f.description)}</p>` : ""}
+ <div class="phaseRow"><strong class="caption">Phases</strong><div class="segments" role="group" aria-label="Phases">${button(-1, "Full scenario", f.interactions.length + " steps")}${phases.length > 1 ? choices : ""}</div></div>
+ <div class="player row"><button class="btn" id="prevStep" disabled aria-label="Previous step" aria-keyshortcuts="ArrowLeft" title="Previous step (←)" onclick="advance(-1)">←</button>
+ <button class="btn primary" id="play" onclick="play()">▶ Play</button>
+ <button class="btn" id="nextStep" aria-label="Next step" aria-keyshortcuts="ArrowRight" title="Next step (→)" onclick="advance(1)">→</button>
+ <button id="now" class="fill" disabled aria-live="polite"><b>0 / ${f.interactions.length}</b></button>
+ <input aria-label="Flow step" id="playhead" type="range" min="0" max="${list.length - 1}" value="0" oninput="seek(+this.value)">
+ <button class="btn reset6" title="Reset to phase overview" aria-label="Reset playback" onclick="choosePhase(phaseIndex)">↺</button></div>
+ <div class="board scroll" id="layerBoard">${diagram([f], null, phaseIndex)}</div>
+ <small class="guide6"><span><kbd>←</kbd> <kbd>→</kbd> Step</span><span><kbd>Space</kbd> Replay step</span><span><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd> Jump between phases</span><span>Dashed arrows show returns.</span></small></div>`;
+    }
+
+    const bands = original.layers;
+    function diagram(fs, focus, phase = -1) {
+      const selected = phase < 0 ? null : timelineFor(fs[0], phase).flatMap((b) => b.parts);
+      const live = selected && new Set(selected.flatMap((s) => [s.sender, s.receiver]));
+      const activeEdges = selected && new Set(selected.map((s) => [s.sender, s.receiver].sort().join(" ")));
+      const subset = fs.flatMap((f) => f.interactions);
+      // Allocate shared slots across revisions. Only draw members that exist on this side.
+      const wanted = new Set(fs.map((f) => f.id));
+      const layoutSteps = review
+        ? [review.after, review.before].flatMap((snapshot) =>
+            snapshot.caps.flatMap((c) =>
+              c.scenarios.filter((f) => wanted.has(f.id)).flatMap((f) => f.interactions),
+            ),
+          )
+        : subset;
+      const displayed = new Set(subset.flatMap((s) => [s.sender, s.receiver]));
+      const members = uniq(layoutSteps.flatMap((s) => [s.sender, s.receiver]));
+      const layoutKind = (i) =>
+        review
+          ? (
+              review.after.components[i] ||
+              review.after.actors[i] ||
+              review.before.components[i] ||
+              review.before.actors[i]
+            ).kind
+          : kind(i);
+      const rows = bands
+        .map(({ name: title, kinds, color, fill, span }) => ({
+          span,
+          title,
+          color,
+          fill,
+          nodes: members.filter((i) => kinds.includes(layoutKind(i))),
+        }))
+        .filter((r) => r.nodes.length);
+      let W = Math.max(952, Math.max(...rows.map((r) => r.nodes.length)) * 181 + 142),
+        gapSize = 43,
+        H = rows.length * 110 + 8,
+        L = 122,
+        R = W - 48,
+        pos = {},
+        boxes = "",
+        bg = "",
+        arrows = "",
+        front = "";
+      let rowExtra = 0;
+      rows.forEach(({ title, nodes, color, fill, span }, row) => {
+        if (row === rows.length - 1 && row > 0) {
+          const rank = (i) => {
+            const callers = layoutSteps
+              .filter((s) => s.receiver === i && s.kind !== "return" && pos[s.sender])
+              .map((s) => pos[s.sender].x);
+            return callers.length ? callers.reduce((a, b) => a + b, 0) / callers.length : W;
+          };
+          nodes.sort((a, b) => rank(a) - rank(b));
+        }
+        const y = 52 + row * 110 + rowExtra,
+          gap = gapSize,
+          width = Math.min(230, (R - L + gap) / nodes.length - gap);
+        bg += `<rect x="6" y="${y - 31}" width="${W - 12}" height="62" rx="10" fill="${fill}" opacity=".52"/><text class="layerName" x="20" y="${y + 4}" font-size="11" fill="${color}" font-weight="700" letter-spacing=".8">${esc(title.toUpperCase())}</text>`;
+        nodes.forEach((i, j) => {
+          let x = (R + L) / 2 + (j - (nodes.length - 1) / 2) * (width + gap),
+            w = span && nodes.length === 1 ? R - L - 16 : width;
+          pos[i] = { x, y, w, row };
+          if (!displayed.has(i)) return;
+          const change =
+            review && marked
+              ? strength(
+                  lens?.components.get(i) || 0,
+                  ...subset.filter((s) => s.sender === i || s.receiver === i).map(stepMatch),
+                )
+              : 0;
+          const roleText =
+            C[i]?.role ||
+            D.actors[i]?.role ||
+            (kind(i) === "Test" ? "Service test" : kind(i) === "UI" ? "Web UI" : kind(i));
+          const caption = roleText.length * 6 > w - 18 ? kind(i) : roleText;
+          boxes += `<g class="unit" data-unit="${i}" ${C[i] ? `role="button" tabindex="0" onclick="pause();inspect('${i}')" onkeydown="if(event.key==='Enter')this.dispatchEvent(new MouseEvent('click'))"` : ""} transform="translate(${x},${y})" text-anchor="middle" opacity="${live && !live.has(i) ? 0.24 : focus ? 0.58 : 1}"><title>${esc(labelOf(i) + " · " + roleText)}</title><rect x="${-w / 2}" y="-24" width="${w}" height="48" fill="${change === 3 ? "#dcf8e9" : change === 5 ? "#ffe3e9" : fill}" stroke="${change ? paint(change) : color}" stroke-width="${change ? 2 : 1}" stroke-opacity="${change ? 1 : 0.55}" rx="8"/><text y="-2" font-weight="650" font-size="13" fill="${color}">${esc(labelOf(i))}</text>${lens?.components.get(i) ? `<circle cx="${w / 2 - 8}" cy="-19" r="6" fill="${paint(lens.components.get(i))}" stroke="white" stroke-width="2"/>` : ""}<text y="14" font-size="11" fill="#52617a">${esc(caption)}</text></g>`;
+        });
+        const longLinks = new Set(
+          layoutSteps
+            .filter(
+              (s) =>
+                s.kind !== "return" &&
+                nodes.includes(s.sender) &&
+                nodes.includes(s.receiver) &&
+                Math.abs(nodes.indexOf(s.sender) - nodes.indexOf(s.receiver)) > 1,
+            )
+            .map((s) => s.sender + " " + s.receiver),
+        );
+        rowExtra += Math.max(0, longLinks.size - 1) * 14;
+      });
+      H += rowExtra;
+      const pairs = new Map();
+      for (const s of subset) {
+        if (s.kind === "return" || s.sender === s.receiver) continue;
+        const k = s.sender + " " + s.receiver;
+        if (!pairs.has(k)) pairs.set(k, { a: s.sender, b: s.receiver, steps: [] });
+        pairs.get(k).steps.push(s);
+      }
+      const list = [...pairs.values()];
+      const ports = new Map();
+      function endpoint(i, side, other) {
+        const key = i + side;
+        if (!ports.has(key)) ports.set(key, []);
+        const port = { other };
+        ports.get(key).push(port);
+        return () => {
+          let ps = ports.get(key).sort((a, b) => a.other - b.other),
+            p = pos[i];
+          let range = Math.min(p.w - 38, (ps.length - 1) * 45);
+          if (p.w > 300) return Math.min(p.x + p.w / 2 - 28, Math.max(p.x - p.w / 2 + 28, other));
+          return p.x + (ps.length === 1 ? 0 : range * (ps.indexOf(port) / (ps.length - 1) - 0.5));
+        };
+      }
+      let rail = 0;
+      const lanes = new Map();
+      for (const e of list) {
+        const p = pos[e.a],
+          q = pos[e.b];
+        e.d = Math.sign(q.row - p.row);
+        e.neighbor = !e.d && Math.abs(q.x - p.x) <= p.w + gapSize + 2;
+        if (e.neighbor) continue;
+        if (!e.d) {
+          const count = lanes.get(p.row) || 0;
+          e.offset = 65 + 14 * count;
+          lanes.set(p.row, count + 1);
+        }
+        if (Math.abs(q.row - p.row) > 1) e.rail = W - 19 - rail++ * 11;
+        e.x1 = endpoint(e.a, e.d || 1, e.rail || q.x);
+        e.x2 = endpoint(e.b, e.d ? -e.d : 1, e.rail || p.x);
+      }
+      const route = (a, b, reverse = false) => {
+        const p = pos[a],
+          q = pos[b];
+        if (a === b) return `M${p.x - 18},${p.y + 26}v16h36v-13`;
+        const e = reverse ? pairs.get(b + " " + a) : pairs.get(a + " " + b);
+        if (!e) throw Error("Missing call edge " + a + " → " + b);
+        if (e.neighbor) {
+          let k = Math.sign(q.x - p.x);
+          return `M${p.x + k * (p.w / 2 + 2)},${p.y}H${q.x - k * (q.w / 2 + 5)}`;
+        }
+        let rev = e.a !== a,
+          d = Math.sign(q.row - p.row);
+        let x1 = rev ? e.x2() : e.x1(),
+          x2 = rev ? e.x1() : e.x2();
+        if (!d) return `M${x1},${p.y + 26}V${p.y + e.offset}H${x2}V${q.y + 29}`;
+        let y1 = p.y + 26 * d,
+          y2 = q.y - 29 * d;
+        if (e.rail)
+          return `M${x1},${y1}V${p.y + d * (rev ? 46 : 39)}H${e.rail}V${q.y - d * (rev ? 39 : 46)}H${x2}V${y2}`;
+        const lane = (rev ? q.y : p.y) + e.d * 46;
+        const bend = Math.min(13, Math.abs(x2 - x1) / 2);
+        const dx = Math.sign(x2 - x1) * bend;
+        return `M${x1},${y1}V${lane - d * bend}Q${x1},${lane} ${x1 + dx},${lane}H${x2 - dx}Q${x2},${lane} ${x2},${lane + d * bend}V${y2}`;
+      };
+      const key = "arrow" + fs[0].id;
+      for (const e of list) {
+        let { a, b } = e,
+          path = route(a, b),
+          level = strength(
+            ...e.steps.map(stepMatch),
+            ...(review ? subset.filter((x) => x.receiver === a && x.sender === b).map(stepMatch) : []),
+          );
+        const current = activeEdges?.has([a, b].sort().join(" "));
+        const color = level ? paint(level) : current ? "#6247d9" : "#657595";
+        const title =
+          labelOf(a) +
+          " → " +
+          labelOf(b) +
+          " · " +
+          uniq(e.steps.map((s) => arrowLabel(s).join(" · "))).join(", ");
+        arrows += `<g class="wire${selected && !current ? " quiet" : ""}" data-source="${a}" data-target="${b}" onclick="selectWire('${a}','${b}',${steps.indexOf(e.steps[0])})" opacity="${focus ? (current ? 0.39 : 0.16) : 1}"><title>${esc(title)}</title><path d="${path}" fill="none" stroke="white" stroke-width="6"/><path d="${path}" fill="none" stroke="${color}" stroke-width="${level || current ? 2.7 : 1.85}" marker-end="url(#${key}${current && !level ? "live" : level})"/><path d="${path}" fill="none" stroke="transparent" stroke-width="12"/></g>`;
+      }
+
+      if (focus) {
+        front = `<g class="motion">${focus.parts
+          .map(
+            (s) =>
+              `<path d="${route(s.sender, s.receiver, s.kind === "return")}" stroke="#6236ee" stroke-width="3" fill="none" ${s.kind === "return" ? 'stroke-dasharray="5 4"' : ""} marker-end="url(#${key}live)"/>`,
+          )
+          .join("")}
+          <g class="payload"><line stroke="#6b4be1" stroke-width="1.2"/><rect rx="6" fill="#f3f0ff" stroke="#876ee6" stroke-width="1.15"/><g class="words"></g></g><circle r="6" fill="#6437ed" stroke="white" stroke-width="2" transform="translate(-50 -50)"/></g>`;
+      }
+      const marker = (id, color) =>
+        `<marker id="${id}" markerWidth="11" markerHeight="11" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5 0 10Z" fill="${color}"/></marker>`;
+      return `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;min-width:${W * 0.82}px;max-height:${Math.max(H, 320)}px" aria-label="Architecture layers"><defs>${[0, 1, 2, 3, 4, 5].map((n) => marker(key + n, paint(n))).join("")}${marker(key + "live", "#6236ee")}</defs>${bg}${arrows}${boxes}${front}</svg>`;
+    }
+
+    function openScenario(c, id) {
+      chosenFlow = id;
+      if (view === "impact" && pr !== -2) {
+        lens = analyze(currentHits, original.examples[pr] ? "PR #" + original.examples[pr].pr : "Custom paths");
+        filtered = false;
+      }
+      go(c, id, "architecture");
+    }
+    function jump(f, v = view) {
+      let c = D.caps.find((c) => c.scenarios.includes(f));
+      return `<button class="list" onclick="openScenario('${c.id}','${f.id}')">${badge(c.icon)}<div class="fill"><b>${esc(f.name)}</b><br><small>${esc(c.name)} · ${f.interactions.length} steps</small></div>${icon("more")}</button>`;
+    }
+    function compRow(i) {
+      return `<button class="list" onclick="inspect('${i}')">${badge(kind(i), kind(i))}<div class="fill"><b>${esc(labelOf(i))}</b><br><small>${kind(i)}</small></div>${icon("more")}</button>`;
+    }
+    function inspect(i) {
+      let c = C[i],
+        related = D.links[i] || [];
+      pop(
+        c.name + " · " + kind(i),
+        `<div class="path mono">${ext(url(c.path), esc(c.path))}</div><div class="label mt">Related scenarios</div>${related.map(([a, f]) => jump(flowid(f), "architecture")).join("")}<div class="label mt">Evidence in this scope</div>${steps.map((s, n) => (s.source === i ? evidence(s, n) : "")).join("") || "<p>See the related scenarios for source references.</p>"}`,
+      );
+    }
+    function evidence(s, n) {
+      return `<button class="list" onclick="proof(${n})">${icon("source")}<div class="fill"><b>${mark(stepMatch(s))}${esc(s.action)}</b><br><code>${esc(s.symbol || "")} · ${esc(s.code)}</code></div><small>L${s.line}</small></button>`;
+    }
+    function proof(n) {
+      let s = steps[n],
+        path = s.sourcePath || C[s.source].path;
+      const reason =
+        stepMatch(s) === 5
+          ? "This interaction is absent from the updated scenario."
+          : stepMatch(s) === 3
+            ? "This step was added in the target model."
+            : stepMatch(s) === 2
+              ? "The diff overlaps this evidence declaration."
+              : stepMatch(s) === 1
+                ? "A file associated with this step changed. Check the implementation for indirect effects."
+                : "";
+      pop(
+        s.action,
+        `${reason ? `<div class="group">${mark(stepMatch(s))}${reason}</div>` : ""}<p>${esc(labelOf(s.sender))} → ${esc(labelOf(s.receiver))}</p><div class="group">${esc(s.data)}</div>${s.context ? `<p>${esc(s.context)}</p>` : ""}<div class="label mt">Supporting source</div><p class="mono">${esc(s.symbol || "line")} · L${s.start}–${s.end}</p><code class="snippet">${esc(s.code)}</code><div class="path mono">${ext(url(path) + "#L" + s.line, esc(path) + ":" + s.line)}</div><p>${esc(flows.find((f) => f.interactions.includes(s)).description)}</p><div class="row spread mt"><button class="btn stepNav" ${n === 0 ? "disabled" : ""} onclick="proof(${n - 1})">← Previous</button><small>${n + 1} / ${steps.length}</small><button class="btn stepNav" ${n === steps.length - 1 ? "disabled" : ""} onclick="proof(${n + 1})">Next →</button></div>`,
+      );
+    }
+    function sequence() {
+      if (overview || !flows[flowIndex]) return;
+      pause();
+      const f = flows[flowIndex];
+      pop("Sequence · " + f.name, sequenceBody(f));
+    }
+    function sequenceBody(f) {
+      const actors = uniq(f.interactions.flatMap((s) => [s.sender, s.receiver]));
+      const rows = replay(f).flatMap((b) => b.parts);
+      const halfWidth = (s) => Math.max(54, ...arrowLabel(s).map((line) => line.length * 3.6 + 12));
+      const inset = Math.max(172, ...rows.map((s) => halfWidth(s) + 55));
+      const x = (id) => inset + actors.indexOf(id) * 224;
+      const w = (actors.length - 1) * 224 + inset * 2,
+        h = rows.length * 79 + 95;
+      const key = "seq-" + f.id;
+      return `<div class="seqView">${accessNote(f)}<p>${esc(f.description)}</p>
+      <p class="guide6">Dashed arrows show replies. Dotted arrows show inferred returns of control. Select a numbered interaction for evidence.</p>
+      <div class="seqScroll" tabindex="0"><svg class="seq" width="${w}" height="${h}" font-size="13" text-anchor="middle" fill="#202841" aria-label="Sequence for ${esc(f.name)}">
+      <defs><marker id="${key}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="context-stroke"/></marker></defs>
+      ${actors.map((i) => `<path d="M${x(i)} 50V${h}" stroke="#c3c7dc" stroke-dasharray="5 4"/><rect x="${x(i) - 96}" y="1" width="192" height="48" rx="8" fill="#f0effb"/><text x="${x(i)}" y="21" font-weight="600">${esc(labelOf(i))}</text><text x="${x(i)}" y="38" fill="#6b7191" font-size="11">${esc(kind(i))}</text>`).join("")}
+      ${rows
+        .map((s, j) => {
+          const a = x(s.sender),
+            b = x(s.receiver),
+            y = 113 + j * 79;
+          const level = stepMatch(s),
+            pos = f.interactions.indexOf(s);
+          const lines = arrowLabel(s);
+          const width = halfWidth(s) * 2,
+            height = lines.length === 1 ? 26 : 42;
+          const mid = (a + b) / 2;
+          const color = level
+            ? paint(level)
+            : s.inferred
+              ? "#80899e"
+              : s.kind === "return"
+                ? "#586886"
+                : "#6954d4";
+          return `<g ${s.inferred ? "" : `role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.dispatchEvent(new MouseEvent('click'))" onclick="sequenceProof(${steps.indexOf(s)})"`}><title>${esc(labelOf(s.sender) + " → " + labelOf(s.receiver) + " · " + arrowLabel(s).join(" · "))}</title>
+          <rect x="${mid - width / 2}" y="${y - height - 4}" width="${width}" height="${height}" rx="6" fill="${level === 3 ? "#daf6e8" : level === 2 || level === 5 ? "#ffe1e9" : level ? "#fff0cc" : "white"}"/>
+          ${pos < 0 ? "" : `<text x="22" y="${y - 10}" fill="#66738c" font-size="12">${pos + 1}</text>`}
+          <g class="words" fill="${s.inferred ? "#677389" : "#252c46"}">${arrowText(s, mid, y - height + 13)}</g>
+          <path d="M${a} ${y}${a === b ? "h35v17h-35" : "H" + b}" stroke="${color}" stroke-dasharray="${s.inferred ? "2 5" : s.kind === "return" ? "6 4" : "none"}" stroke-width="1.6" fill="none" marker-end="url(#${key})"/></g>`;
+        })
+        .join("")}</svg></div></div>`;
+    }
+    function sequenceProof(index) {
+      const board = modal.querySelector(".seqScroll");
+      const left = board.scrollLeft,
+        top = board.scrollTop;
+      proof(index);
+      const back = document.createElement("button");
+      back.className = "link";
+      back.textContent = "‹ Back to sequence";
+      back.onclick = () => {
+        sequence();
+        const el = modal.querySelector(".seqScroll");
+        el.scrollTo(left, top);
+      };
+      modal.querySelector(".bar").after(back);
+    }
+    function pathInfo(n) {
+      let p = currentHits[n].path,
+        a = D.refs[p] || [];
+      pop(
+        "File impact",
+        `<div class="mono path">${ext(url(p), esc(p))}</div>${(D.sourceRefs[p] || []).map((id) => `<button class="list" onclick="openCap('${id}')">${esc(findCap(id).name)}</button>`).join("")}${
+          a.length
+            ? '<div class="label mt">Direct references</div>' +
+              a.map(compRow).join("") +
+              '<div class="label mt">Review these scenarios</div>' +
+              uniq(a.flatMap((i) => (D.links[i] || []).map(([c, f]) => f)))
+                .map((f) => jump(flowid(f), "architecture"))
+                .join("")
+            : D.sourceRefs[p]
+              ? ""
+              : "<p>No direct references. Review for new behavior or indirect effects.</p>"
+        }`,
+      );
+    }
+    // Model edits are factual operations on two snapshots. Never mix these
+    // levels with the file and declaration evidence for a source review.
+    function compareModels(target, mode, restore = false) {
+      const nodes = new Map(),
+        steps = new Map(),
+        components = new Map(),
+        roles = new Map();
+      for (const item of D.comparison.items) {
+        if (item.change === "remove") continue;
+        const level = item.change === "add" ? 3 : 4;
+        if (item.kind === "capability") nodes.set(item.id, level);
+        if (item.kind === "persona") roles.set(item.id, level);
+        if (["component", "group", "actor"].includes(item.kind)) components.set(item.id, level);
+        if (item.kind === "scenario") {
+          flowid(item.id).interactions.forEach((s, i) => {
+            if (level === 3 || item.interactions?.includes(i)) steps.set(s, 3);
+          });
+        }
+      }
+      lens = { title: "Model diff", model: true, steps, nodes, roles, components };
+      filtered = false;
+      expanded.clear();
+      if (restore) return;
+      if (!target) return go("all", "", "map");
+      openCap(target, mode);
+    }
+    function comparisonReport() {
+      const { items, base, target } = D.comparison;
+      const name = (item) => {
+        const i = item.id;
+        if (item.change === "remove") return item.oldName;
+        if (item.kind === "persona") return D.personas.find((r) => r.id === i).name;
+        if (item.kind === "capability") return findCap(i).name;
+        if (item.kind === "scenario") return flowid(i).name;
+        if (item.kind === "layout") return "Layer definitions";
+        if (item.kind === "group") return G[i].name;
+        return labelOf(i);
+      };
+      function entry(item) {
+        const removed = item.change === "remove",
+          label = esc(name(item));
+        if (removed) return `<div class="list minus">− ${label}</div>`;
+        let jump = "";
+        if (item.kind === "capability") jump = `compareModels('${item.id}','map')`;
+        if (item.kind === "scenario")
+          jump = `compareModels('${catalog.find((n) => n.scenarioIds.includes(item.id)).id}','architecture')`;
+        if (item.kind === "persona") jump = `persona=D.personas.find(r=>r.id==='${item.id}');compareModels()`;
+        const prev = item.oldName ? esc(item.oldName) + " → " : "";
+        const delta =
+          (item.phasesChanged ? "<small>Scenario phases changed</small> " : "") +
+          (item.removed || []).map((s) => `<small class="minus">− ${esc(s)}</small>`).join(" ");
+        const line = `${mark(item.change === "add" ? 3 : 4)}<div class="fill">${prev}${label} ${delta}</div>`;
+        return jump
+          ? `<button class="list" onclick="${jump}">${line}${icon("more")}</button>`
+          : `<div class="list">${line}</div>`;
+      }
+      const sections = [
+        ["persona", "Personas"],
+        ["capability", "Capabilities"],
+        ["scenario", "Scenarios"],
+        ["group", "Architecture groups"],
+        ["layout", "Layer layout"],
+        ["component", "Components"],
+        ["actor", "Actors and interfaces"],
+      ];
+      const first =
+        items.find((i) => i.kind === "scenario" && i.change === "add") ||
+        items.find((i) => i.kind === "scenario" && i.change === "edit");
+      const id = first && catalog.find((n) => n.scenarioIds.includes(first.id)).id;
+      return `<div class="card mt"><div class="bar"><h2>Model diff</h2><span class="tag mono">${base.slice(0, 7)} → ${target.slice(0, 7)}</span></div>
+      <p>This comparison shows edits to the Atlas model. Adding a capability here can mean we mapped existing behavior for the first time.</p>
+      <div class="bar mt"><button class="btn primary" onclick="compareModels()">${icon("map")} Capability map</button>${id ? ["architecture"].map((v) => `<button class="btn" onclick="compareModels('${id}','${v}')">${icon(v)}${tabs[v] || "Data flow"}</button>`).join("") : ""}</div>
+      ${id ? `<small>Diagram links open ${esc(findCap(id).name)}. Choose a scenario below to inspect another change.</small>` : ""}
+      ${sections
+        .map(([kind, title]) => {
+          const groups = ["add", "edit", "remove"].map((change) =>
+            items.filter((i) => i.kind === kind && i.change === change),
+          );
+          return `<details class="delta" ${kind === "persona" ? "open" : ""}><summary>${title}<small>${groups[0].length} added · ${groups[1].length} edited · ${groups[2].length} removed</small></summary>
+        ${groups.flat().map(entry).join("")}</details>`;
+        })
+        .join("")}</div>`;
+    }
+    function impact() {
+      lens = null;
+      filtered = false;
+      let example = D.examples[pr];
+      panel.innerHTML = '<div class="pad"><div id="custom"></div><div id="report"></div></div>';
+      if (pr === -2) {
+        $("report").innerHTML = comparisonReport();
+        return;
+      }
+      if (example) {
+        $("report").innerHTML = changeReport(example);
+        showHits(example.hits, "matches6");
+      } else {
+        $("custom").innerHTML =
+          `<p>Paste the output of <code>git diff --name-only --no-renames BASE HEAD</code>. Paths stay in this browser.</p><textarea id="pathsInput" class="full card mt" rows="5" aria-label="Changed files">${esc(customPaths)}</textarea><button class="btn primary" id="run">Analyze paths</button>`;
+        $("run").onclick = () =>
+          showHits(
+            uniq(
+              $("pathsInput")
+                .value.split(/\r?\n/)
+                .map((x) => x.trim())
+                .filter(Boolean),
+            ).map((path) => {
+              const owner = original.ownership.find(
+                (r) => path === r.path || (r.path.endsWith("/") && path.startsWith(r.path)),
+              )?.owner;
+              let components = uniq([
+                ...(Object.hasOwn(D.refs, path) ? D.refs[path] : []),
+                ...(owner ? [owner] : []),
+              ]);
+              return {
+                path,
+                components,
+                scenarios: uniq(components.flatMap((i) => (D.links[i] || []).map((x) => x[1]))),
+              };
+            }),
+          );
+        $("run").click();
+      }
+    }
+    function showHits(hits, target = "report") {
+      currentHits = hits;
+      if ($("pathsInput")) customPaths = $("pathsInput").value;
+      let match = hits.filter((h) => h.components.length || Object.hasOwn(D.sourceRefs, h.path)),
+        missing = hits.filter((h) => !match.includes(h)),
+        fs = uniq(match.flatMap((h) => h.scenarios));
+      $(target).innerHTML =
+        `${reviewSummary()}<div class="bar mt"><h2>${hits.length} changed files</h2><span class="tag">${match.length} mapped</span><span class="tag">${fs.length} scenarios</span><span class="tag">${missing.length} unmapped</span></div><div class="grid"><div class="card"><h2>Direct matches</h2>${match.map((h) => `<button class="list" onclick="pathInfo(${hits.indexOf(h)})"><div class="mono fill">${esc(h.path)}</div>${icon("more")}</button>`).join("") || "<p>No direct references</p>"}</div><div class="card"><h2>Review queue</h2>${fs.map((f) => jump(flowid(f), "architecture")).join("") || "<p>Check unmapped paths for new behavior.</p>"}</div></div><div class="card"><h2>Discovery · ${missing.length} unmapped</h2><p>These changes need inspection for indirect effects or new capabilities.</p>${missing.map((h) => `<div class="list mono">${esc(h.path)}</div>`).join("")}</div>`;
+    }
+    function idsInPersona(i) {
+      return D.links[i]?.some(([r]) => persona.roots.includes(r));
+    }
+    function search() {
+      sidebar.classList.remove("open");
+      pop(
+        "Search model",
+        '<input id="finder" class="full" aria-label="Search" placeholder="Capability, scenario, component or action"><div id="matches"></div>',
+      );
+      function update() {
+        let q = $("finder").value.toLowerCase(),
+          match = (...a) => a.join(" ").toLowerCase().includes(q);
+        $("matches").innerHTML =
+          roots
+            .flatMap((root) => walk(root).map((c) => ({ ...c, root })))
+            .map((c) =>
+              match(c.name, c.id)
+                ? `<button class="list" onclick="go('${c.root.id}','${c.id === c.root.id ? "" : c.id}')">${badge(c.root.icon)}${esc(c.name)}</button>`
+                : "",
+            )
+            .join("") +
+            roots
+              .flatMap((c) =>
+                c.scenarios
+                  .filter((f) => match(f.id, f.name, ...f.interactions.map((s) => s.action)))
+                  .map((f) => jump(f, "architecture")),
+              )
+              .join("") +
+            Object.keys(C)
+              .filter((i) => idsInPersona(i) && match(i, labelOf(i), kind(i), C[i].path))
+              .map(compRow)
+              .join("") || "<p>No matches</p>";
+      }
+      $("finder").oninput = update;
+      update();
+      $("finder").focus();
+    }
+    function about() {
+      pop(
+        "About Psibase Atlas",
+        `<div class="stack"><p>${catalog.length} capabilities · ${D.caps.flatMap((c) => c.scenarios).length} scenarios · ${Object.keys(C).length} components</p><p>${original.trial ? "Fresh agent compilation from a pinned Git revision." : "This is a curated snapshot of gofractally/psibase."} Semantic coverage is limited to the scenarios shown here.</p><p>A capability is a user goal. A scenario describes one path under specific conditions. A phase groups consecutive interactions. Step numbers give their positions.</p><p>Sequences show selected interactions inferred from source, including queued actions. Data flow describes payloads and local mutations. Neither is a recorded execution.</p><p>Path analysis follows file → component → scenario links. Historical examples and the CLI also rank changes by declaration. Persona maps share root IDs. Uses links flag related goals for review. It can overestimate changes within a file and miss indirect effects.</p><div><a href="grouping.html" target="_blank" rel="noopener">Read agent grouping instructions ↗</a></div><div>${ext(git + "/tree/" + D.sha, "Browse snapshot " + D.sha.slice(0, 7))}</div></div>`,
+      );
+    }
+    function downloadKit() {
+      const link = document.createElement("a");
+      link.href = "data:application/zip;base64,__KIT__";
+      link.download = original.trial ? "psibase-semantic-ir.zip" : "psibase-atlas.zip";
+      link.click();
+    }
+    window.onhashchange = render;
+    window.onkeydown = (e) => {
+      if (
+        !e.defaultPrevented &&
+        !modal.open &&
+        !sidebar.classList.contains("open") &&
+        $("playhead") &&
+        !e.altKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        !e.target.isContentEditable &&
+        !["TEXTAREA", "SELECT"].includes(e.target.tagName) &&
+        (e.target.tagName !== "INPUT" || e.target.id === "playhead")
+      ) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const delta = e.key === "ArrowLeft" ? -1 : 1;
+          if (e.ctrlKey) jumpPhase(delta);
+          else advance(delta);
+          return;
+        }
+        if (
+          !e.ctrlKey &&
+          (e.code === "Space" || e.key === " ") &&
+          (!e.target.closest("button,a,[role=button]") || e.target.closest(".player,.segments,.flowPaths"))
+        ) {
+          e.preventDefault();
+          if (!e.repeat) seek(frame);
+          return;
+        }
+      }
+      if (e.key === "/" && !modal.open && !["INPUT", "TEXTAREA"].includes(e.target.tagName)) {
+        e.preventDefault();
+        search();
+      }
+      if (e.key === "Escape") sidebar.classList.remove("open");
+    };
+    modal.onclose = () => {
+      if (!modal.open) modal.replaceChildren();
+    };
+    // A scroll following the dot must never move navigation away from a click.
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (timer !== null && !e.target.closest(".player,.board")) pause();
+      },
+      true,
+    );
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        let b = modal.getBoundingClientRect();
+        if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+          modal.close();
+      }
+    };
+    document.querySelector("main").addEventListener("click", (e) => {
+      if (!e.target.closest(".menu")) sidebar.classList.remove("open");
+    });
+    render();
+  </script>
+</html>
